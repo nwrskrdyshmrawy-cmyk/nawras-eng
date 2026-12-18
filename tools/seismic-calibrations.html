@@ -1,1 +1,2593 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظومة المعايرات والتحقيقات الزلزالية — منصة المهندس نورس كرديش معراوي</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-soft: #f8fafc;
+      --brand: #0f5c52;
+      --brand-dark: #0a423b;
+      --brand-darker: #062924;
+      --brand-soft: rgba(15, 92, 82, 0.10);
+      --brand-glow: rgba(15, 92, 82, 0.28);
+      --gold: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: rgba(148, 163, 184, 0.28);
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --excel: #15803d;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
 
+    body.theme-navy {
+      --brand: #1e2c3a;
+      --brand-dark: #15212d;
+      --brand-darker: #0a1019;
+      --brand-soft: rgba(30, 44, 58, 0.11);
+      --brand-glow: rgba(15, 23, 42, 0.28);
+    }
+
+    body.theme-blue {
+      --brand: #1d4ed8;
+      --brand-dark: #1e3a8a;
+      --brand-darker: #0f172a;
+      --brand-soft: rgba(29, 78, 216, 0.11);
+      --brand-glow: rgba(29, 78, 216, 0.25);
+    }
+
+    body.dark {
+      --bg: #070d16;
+      --surface: rgba(17, 27, 42, 0.88);
+      --surface-solid: #111b2a;
+      --surface-soft: #0c1522;
+      --brand-soft: rgba(255, 255, 255, 0.10);
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --ok: #4ade80;
+      --ok-bg: rgba(21, 128, 61, 0.22);
+      --warn: #fbbf24;
+      --warn-bg: rgba(180, 83, 9, 0.25);
+      --bad: #f87171;
+      --bad-bg: rgba(185, 28, 28, 0.25);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ============ AMBIENT BACKGROUND ============ */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(600px circle at 15% 10%, var(--brand-soft), transparent 65%),
+        radial-gradient(520px circle at 85% 90%, rgba(15, 92, 82, 0.08), transparent 65%);
+    }
+
+    /* ============ ANIMATED LOGO ORB (V5.3) ============ */
+    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    @keyframes pulseHalo {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.42), 0 12px 32px rgba(0,0,0,0.35); }
+      50% { box-shadow: 0 0 0 14px rgba(255,255,255,0), 0 16px 40px rgba(0,0,0,0.45); }
+    }
+    @keyframes viewFadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-orb {
+      position: relative;
+      width: 126px;
+      height: 126px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatY 4s ease-in-out infinite;
+    }
+    .logo-orb::before {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.72);
+      animation: spinCW 22s linear infinite;
+    }
+    .logo-orb::after {
+      content: '';
+      position: absolute;
+      inset: -15px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: rgba(255, 255, 255, 0.65);
+      border-bottom-color: rgba(255, 255, 255, 0.45);
+      animation: spinCCW 14s linear infinite;
+    }
+    .logo-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0a0c10;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      animation: pulseHalo 3.2s ease-in-out infinite;
+    }
+
+    .mini-orb {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-orb::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255, 255, 255, 0.75);
+      animation: spinCW 18s linear infinite;
+    }
+    .mini-orb-inner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #0a0c10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      overflow: hidden;
+    }
+    .logo-circle img, .mini-orb-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* ============ APP SHELL & SIDEBAR (V5.3) ============ */
+    .shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 282px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--brand-dark) 0%, var(--brand-darker) 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 60;
+      transition: transform 0.24s ease;
+    }
+
+    .sb-brand {
+      padding: 16px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .sb-brand-txt { flex: 1; min-width: 0; }
+    .sb-brand-txt .n-ar { font-size: 13.5px; font-weight: 800; color: #ffffff; line-height: 1.35; }
+    .sb-brand-txt .n-sub { font-size: 11px; color: rgba(255, 255, 255, 0.75); margin-top: 2px; font-weight: 600; }
+
+    #btn-close-sb {
+      display: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 9px;
+      width: 32px;
+      height: 32px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sb-nav {
+      flex: 1;
+      padding: 10px 10px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sb-group-title {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.65);
+      font-weight: 700;
+      padding: 8px 10px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      font-size: 12.8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: right;
+      margin-bottom: 4px;
+      transition: all 0.16s ease;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.11); transform: translateX(-2px); }
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.20);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+    .nav-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .nav-label { flex: 1; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.3); flex-shrink: 0; }
+    .status-dot.ok { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,0.7); }
+    .status-dot.warn { background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.7); }
+    .status-dot.bad { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.7); }
+
+    .sb-footer {
+      padding: 11px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    #sb-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(5, 10, 18, 0.55);
+      backdrop-filter: blur(2px);
+    }
+    #sb-backdrop.open { display: block; }
+
+    /* ============ TOPBAR & WORKSPACE ============ */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tb-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .menu-toggle {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 17px;
+      cursor: pointer;
+    }
+    .tb-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--brand);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.dark .tb-title { color: #f8fafc; }
+
+    .tb-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .btn {
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s, box-shadow 0.14s, border-color 0.14s;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-color: var(--brand); }
+    .btn-brand { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+    .btn-brand:hover { filter: brightness(1.08); color: #ffffff; }
+    .btn-excel { background: var(--excel); color: #ffffff; border-color: var(--excel); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.15); color: #ffffff; border-color: rgba(255, 255, 255, 0.30); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.26); color: #ffffff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-lg { padding: 11px 22px; font-size: 14px; border-radius: 12px; }
+
+    .workspace { padding: 20px 22px 36px; flex: 1; max-width: 1380px; width: 100%; margin: 0 auto; }
+    .view { display: none; }
+    .view.active { display: block; animation: viewFadeSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* ============ COVER / HERO SCREEN ============ */
+    .cover-stage {
+      min-height: calc(100vh - 110px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cover-hero {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-darker) 100%);
+      color: #ffffff;
+      border-radius: 26px;
+      padding: 46px 38px;
+      box-shadow: 0 22px 54px var(--brand-glow);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 22px;
+    }
+    .cover-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(460px circle at 12% 18%, rgba(255,255,255,0.16), transparent 65%),
+        radial-gradient(420px circle at 88% 85%, rgba(255,255,255,0.10), transparent 65%);
+    }
+    .cover-hero > * { position: relative; z-index: 1; }
+    .cover-eyebrow {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      letter-spacing: 0.3px;
+    }
+    .cover-hero h1 {
+      font-size: clamp(22px, 3.2vw, 32px);
+      font-weight: 900;
+      line-height: 1.35;
+      max-width: 780px;
+    }
+    .cover-hero p.cover-desc {
+      font-size: 14.5px;
+      color: rgba(241, 245, 249, 0.90);
+      max-width: 720px;
+      line-height: 1.75;
+    }
+    .cover-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      width: 100%;
+      max-width: 860px;
+      margin-top: 6px;
+    }
+    .cover-pillar {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: right;
+    }
+    .cover-pillar strong { display: block; font-size: 13.5px; margin-bottom: 4px; color: #ffffff; }
+    .cover-pillar span { font-size: 12px; color: rgba(226, 232, 240, 0.88); }
+    .cover-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .cover-meta {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: 14px;
+      width: 100%;
+      max-width: 760px;
+    }
+
+    /* ============ PANELS, CARDS & FORMS ============ */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-head h2 { font-size: 17px; font-weight: 800; color: var(--brand); }
+    body.dark .card-head h2 { color: #f8fafc; }
+    .head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .code-ref {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    body.dark .code-ref { color: #e2e8f0; }
+
+    .sec-divider {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brand);
+      margin: 16px 0 10px;
+      padding-right: 10px;
+      border-right: 3.5px solid var(--brand);
+    }
+    body.dark .sec-divider { color: #cbd5e1; border-right-color: #94a3b8; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .grid-4, .cover-pillars { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+    .field input[readonly] { opacity: 0.85; cursor: default; }
+
+    /* ============ KPI BOXES ============ */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .kpi {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+    }
+    .kpi .k-label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .kpi .k-val { font-size: 19px; font-weight: 900; margin-top: 3px; color: var(--brand); }
+    body.dark .kpi .k-val { color: #f8fafc; }
+    .kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .kpi.ok { background: var(--ok-bg); border-color: rgba(21,128,61,0.28); }
+    .kpi.ok .k-val { color: var(--ok); }
+    .kpi.warn { background: var(--warn-bg); border-color: rgba(180,83,9,0.28); }
+    .kpi.warn .k-val { color: var(--warn); }
+    .kpi.bad { background: var(--bad-bg); border-color: rgba(185,28,28,0.28); }
+    .kpi.bad .k-val { color: var(--bad); }
+
+    /* ============ ENGINEERING CONCLUSION BOX ============ */
+    .eng-box {
+      border-radius: 13px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      border-right: 4px solid var(--brand);
+      background: var(--brand-soft);
+      font-size: 13px;
+    }
+    .eng-box.ok { border-right-color: var(--ok); background: var(--ok-bg); }
+    .eng-box.warn { border-right-color: var(--warn); background: var(--warn-bg); }
+    .eng-box.bad { border-right-color: var(--bad); background: var(--bad-bg); }
+    .eng-box h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+    .eng-box ul { padding-right: 18px; margin-top: 6px; }
+    .eng-box li { margin-bottom: 4px; }
+
+    /* ============ TABLES & BADGES ============ */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td {
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    th { background: var(--brand); color: #ffffff; font-weight: 700; }
+    tr:nth-child(even) td { background: rgba(148, 163, 184, 0.05); }
+    td input {
+      width: 76px;
+      padding: 5px 6px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-solid);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    td input.txt { width: 92px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .b-ok { background: var(--ok-bg); color: var(--ok); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-bad { background: var(--bad-bg); color: var(--bad); }
+    .b-muted { background: var(--surface-soft); color: var(--muted); }
+
+    /* ============ SMART PASTE & SUBTABS ============ */
+    .paste-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border: 1.5px dashed var(--brand);
+      border-radius: 11px;
+    }
+    .paste-box.open { display: block; }
+    .paste-box textarea {
+      width: 100%;
+      height: 92px;
+      font-family: monospace;
+      font-size: 12px;
+      direction: ltr;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+    }
+
+    .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .subtab {
+      padding: 6px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .subtab.active { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+
+    /* ============ CHARTS ============ */
+    .charts-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; margin-top: 14px; }
+    @media (max-width: 960px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-wrap {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+    }
+    canvas { width: 100%; height: 270px; display: block; }
+
+    /* ============ STEP NAVIGATION FOOTER ============ */
+    .step-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ============ TOAST NOTIFICATION ============ */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      z-index: 9999;
+      background: var(--brand-darker);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ============ RESPONSIVE SIDEBAR ============ */
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        width: min(84vw, 300px);
+        transform: translateX(100%);
+        box-shadow: -14px 0 40px rgba(0,0,0,0.5);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: inline-flex; }
+      #btn-close-sb { display: inline-flex; }
+      .workspace { padding: 12px; }
+      .cover-hero { padding: 28px 18px; }
+    }
+
+    /* ============ PRINT STYLES (SINGLE SECTION OR FULL REPORT) ============ */
+    .print-header-only { display: none; }
+    @media print {
+      .sidebar, .topbar, .no-print, .paste-box, .subtabs, .step-footer, #sb-backdrop, #toast, .ambient-glow {
+        display: none !important;
+      }
+      .shell { display: block; }
+      .workspace { padding: 0; max-width: 100%; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+      .view { display: none !important; }
+      body.print-single .view.print-target { display: block !important; }
+      body.print-full #view-report { display: block !important; }
+      .print-header-only {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2px solid #0f5c52;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+  <div id="sb-backdrop" onclick="toggleSidebar(false)"></div>
+  <div id="toast"></div>
+
+  <div class="shell">
+    <!-- ==================== RIGHT SIDEBAR (V5.3) ==================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-brand">
+        <div class="mini-orb">
+          <div class="mini-orb-inner">
+            <img src="../images/logo.jpg" alt="شعار م. نورس كرديش" onerror="this.onerror=null;this.src='https://placehold.co/80x80/ffffff/1e2c3a?text=NK';" />
+          </div>
+        </div>
+        <div class="sb-brand-txt">
+          <div class="n-ar">م. نورس كرديش معراوي</div>
+          <div class="n-sub">المعايرات الزلزالية — الملحق 2</div>
+        </div>
+        <button type="button" id="btn-close-sb" onclick="toggleSidebar(false)">✕</button>
+      </div>
+
+      <nav class="sb-nav">
+        <button type="button" class="nav-item active" data-view="home" onclick="openView('home')">
+          <span class="nav-num">⌂</span><span class="nav-label">غلاف المنظومة</span>
+        </button>
+
+        <div class="sb-group-title">
+          <span>تسلسل المعايرات الزلزالية</span>
+          <span id="overall-badge" class="badge b-warn">قيد الفحص</span>
+        </div>
+
+        <button type="button" class="nav-item" data-view="modal" onclick="openView('modal')">
+          <span class="nav-num">1</span><span class="nav-label">أنماط الاهتزاز والمشاركة الكتلية</span><span class="status-dot" id="dot-modal"></span>
+        </button>
+        <button type="button" class="nav-item" data-view="base" onclick="openView('base')">
+          <span class="nav-num">2</span><span class="nav-label">القص القاعدي وطيف الاستجابة</span><span class="status-dot" id="dot-base"></span>
+        </button>
+        <button type="button" class="nav-item" data-view="ecc" onclick="openView('ecc')">
+          <span class="nav-num">3</span><span class="nav-label">اللامركزية المتأصلة (CM / CR)</span><span class="status-dot" id="dot-ecc"></span>
+        </button>
+        <button type="button" class="nav-item" data-view="torsion" onclick="openView('torsion')">
+          <span class="nav-num">4</span><span class="nav-label">عدم الانتظام على الفتل (اللي)</span><span class="status-dot" id="dot-torsion"></span>
+        </button>
+        <button type="button" class="nav-item" data-view="soft" onclick="openView('soft')">
+          <span class="nav-num">5</span><span class="nav-label">عدم الانتظام في القساوة (طابق لين)</span><span class="status-dot" id="dot-soft"></span>
+        </button>
+        <button type="button" class="nav-item" data-view="mass" onclick="openView('mass')">
+          <span class="nav-num">6</span><span class="nav-label">عدم الانتظام في كتل الطوابق</span><span class="status-dot" id="dot-mass"></span>
+        </button>
+        <button type="button" class="nav-item" data-view="drift" onclick="openView('drift')">
+          <span class="nav-num">7</span><span class="nav-label">معايرة الإزاحات والانتقالات</span><span class="status-dot" id="dot-drift"></span>
+        </button>
+        <button type="button" class="nav-item" data-view="pdelta" onclick="openView('pdelta')">
+          <span class="nav-num">8</span><span class="nav-label">تحقيق تأثيرات P-Delta</span><span class="status-dot" id="dot-pdelta"></span>
+        </button>
+
+        <div class="sb-group-title"><span>المخرجات والتقرير النهائي</span></div>
+        <button type="button" class="nav-item" data-view="report" onclick="openView('report')">
+          <span class="nav-num">★</span><span class="nav-label">المذكرة الحسابية الشاملة</span><span class="status-dot ok"></span>
+        </button>
+      </nav>
+
+      <div class="sb-footer">
+        مكتب نورس كرديش للأعمال والاستشارات الهندسية
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN AREA ==================== -->
+    <div class="main">
+      <header class="topbar">
+        <div class="tb-right">
+          <button type="button" class="menu-toggle" onclick="toggleSidebar(true)">☰</button>
+          <div class="tb-title" id="topbar-title">منظومة المعايرات والتحقيقات الزلزالية — الملحق 2</div>
+        </div>
+        <div class="tb-controls">
+          <button type="button" class="swatch" style="background:#0f5c52;" title="ثيم أخضر زمردي" onclick="setTheme('teal')"></button>
+          <button type="button" class="swatch" style="background:#1e2c3a;" title="ثيم كحلي هندسي" onclick="setTheme('navy')"></button>
+          <button type="button" class="swatch" style="background:#1d4ed8;" title="ثيم أزرق" onclick="setTheme('blue')"></button>
+          <button type="button" class="btn btn-sm" onclick="loadRealExample(true)">📥 مثال 17 طابق</button>
+          <button type="button" class="btn btn-sm btn-excel" onclick="exportExcelCSV()">📊 Excel</button>
+          <button type="button" class="btn btn-sm btn-brand" onclick="printFullReport()">🖨️ المذكرة الكاملة</button>
+          <button type="button" class="btn btn-sm" onclick="toggleDark()">🌙</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- Print-only Official Header -->
+        <div class="print-header-only">
+          <div>
+            <strong style="font-size:16px;color:#0f5c52;">منصة المهندس نورس فواز كرديش معراوي — مذكرة المعايرات الزلزالية</strong>
+            <div style="font-size:12px;color:#475569;" id="print-meta-line"></div>
+          </div>
+          <div style="font-size:12px;color:#475569;text-align:left;">الكود العربي السوري (الملحق 2) / UBC97</div>
+        </div>
+
+        <!-- ==================== VIEW 0: COVER ==================== -->
+        <section id="view-home" class="view active">
+          <div class="cover-stage">
+            <div class="cover-hero">
+              <div class="logo-orb">
+                <div class="logo-circle">
+                  <img src="../images/logo.jpg" alt="شعار مكتب نورس كرديش" onerror="this.onerror=null;this.src='https://placehold.co/120x120/ffffff/1e2c3a?text=NK';" />
+                </div>
+              </div>
+
+              <div class="cover-eyebrow">الملحق رقم (2) للكود العربي السوري للزلازل &bull; UBC97 &bull; ETABS</div>
+              <h1>منظومة المعايرات والتحقيقات الزلزالية الشاملة</h1>
+              <p class="cover-desc">
+                أداة هندسية متكاملة لمعايرة النماذج الإنشائية المستخرجة من برنامج <b>ETABS</b> وفق التسلسل الهندسي المعتمد، مع ربط آلي بين أنماط الاهتزاز والقص القاعدي وطيف الاستجابة وإصدار المذكرة الحسابية النهائية الجاهزة للطباعة.
+              </p>
+
+              <div class="cover-pillars">
+                <div class="cover-pillar">
+                  <strong>1. تقييم الجملة الإنشائية</strong>
+                  <span>فحص أنماط الاهتزاز، اللامركزية المتأصلة (CM/CR)، والانتظام الأفقي والشاقولي.</span>
+                </div>
+                <div class="cover-pillar">
+                  <strong>2. الستاتيكي أم الديناميكي؟</strong>
+                  <span>قرار هندسي آلي وفق البند (3-9-4) لتحديد كفاية التحليل الستاتيكي أو إلزامية الانتقال للديناميكي.</span>
+                </div>
+                <div class="cover-pillar">
+                  <strong>3. التحقيقات والمذكرة الشاملة</strong>
+                  <span>تحقيق الإزاحات الثلاثة (البند 4-11)، تأثيرات P-Delta، وطباعة كل قسم أو المذكرة كاملة.</span>
+                </div>
+              </div>
+
+              <div class="cover-actions">
+                <button type="button" class="btn btn-lg" style="background:#ffffff;color:var(--brand-darker);border-color:#ffffff;" onclick="openView('modal')">
+                  🚀 ابدأ المعايرة (1. أنماط الاهتزاز) ←
+                </button>
+                <button type="button" class="btn btn-lg btn-ghost" onclick="loadRealExample(true); openView('base');">
+                  📥 فتح مثال برج 17 طابق
+                </button>
+                <button type="button" class="btn btn-lg btn-ghost" onclick="openView('report')">
+                  📄 المذكرة الحسابية الشاملة
+                </button>
+              </div>
+
+              <div class="cover-meta">
+                إعداد: <b>المهندس الإنشائي نورس فواز كرديش معراوي</b> &nbsp;|&nbsp; اختر أي معايرة مباشرة من القائمة اليمنى أو تنقل بالتسلسل عبر أزرار (التالي / السابق)
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 1: MODAL ANALYSIS ==================== -->
+        <section id="view-modal" class="view">
+          <div class="card">
+            <div class="card-head">
+              <h2>1. أنماط الاهتزاز والمشاركة الكتلية (Modal Analysis)</h2>
+              <div class="head-actions">
+                <span class="code-ref">الملحق 2 — البند 5-5-2 (≥ 90%)</span>
+                <button type="button" class="btn btn-sm" onclick="printSingleSection('modal')">🖨️ طباعة القسم</button>
+              </div>
+            </div>
+
+            <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <button type="button" class="btn btn-sm btn-brand" onclick="togglePaste('paste-modal')">📋 لصق من ETABS</button>
+              <button type="button" class="btn btn-sm" onclick="addModalRow()">➕ إضافة نمط</button>
+            </div>
+
+            <div class="paste-box" id="paste-modal">
+              <textarea id="txt-paste-modal" placeholder="Mode	Period	UX	UY	SumUX	SumUY	RZ	SumRZ"></textarea>
+              <button type="button" class="btn btn-brand btn-sm" style="margin-top:6px;" onclick="applyPasteModal()">تطبيق البيانات</button>
+            </div>
+
+            <div class="kpi-grid" id="modal-kpis"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>النمط</th><th>الدور T (s)</th><th>UX</th><th>UY</th><th>Sum UX</th><th>Sum UY</th><th>RZ</th><th>Sum RZ</th><th>الاتجاه المسيطر</th><th>التقييم</th><th class="no-print">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="modal-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="eng-box" id="modal-conclusion"></div>
+
+            <div class="step-footer">
+              <button type="button" class="btn" onclick="openView('home')">→ السابق: غلاف المنظومة</button>
+              <button type="button" class="btn btn-brand" onclick="openView('base')">التالي: القص القاعدي وطيف الاستجابة ←</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: BASE SHEAR & SPECTRUM ==================== -->
+        <section id="view-base" class="view">
+          <div class="card">
+            <div class="card-head">
+              <h2>2. مواصفات المشروع، القص القاعدي، ومنحني طيف الاستجابة</h2>
+              <div class="head-actions">
+                <span class="code-ref">الملحق 2 — البند 4-3 / الجداول 3-9 إلى 4-2</span>
+                <button type="button" class="btn btn-sm" onclick="printSingleSection('base')">🖨️ طباعة القسم</button>
+              </div>
+            </div>
+
+            <div class="sec-divider">أولاً: مواصفات المشروع والهندسة العامة</div>
+            <div class="grid-4">
+              <div class="field"><label>اسم المشروع</label><input id="p-name" value="برج سكني وتجاري (17 طابق)" oninput="calcAll()" /></div>
+              <div class="field"><label>المهندس المصمم / المدقق</label><input id="p-eng" value="المهندس الإنشائي نورس فواز كرديش معراوي" oninput="calcAll()" /></div>
+              <div class="field"><label>عدد الطوابق فوق الأرض</label><input type="number" min="1" max="60" id="p-floors" value="13" oninput="calcAll()" /></div>
+              <div class="field"><label>عدد الأقبية</label><input type="number" min="0" max="10" id="p-basements" value="1" oninput="calcAll()" /></div>
+            </div>
+            <div class="no-print" style="margin-top:8px;">
+              <button type="button" class="btn btn-sm" onclick="generateStoryTables()">⚙️ توليد أسطر جميع الجداول حسب عدد الطوابق والأقبية</button>
+            </div>
+
+            <div class="sec-divider">ثانياً: المعاملات الزلزالية وفق الكود السوري (الجداول 3-2، 3-3، 3-9، 3-10، 4-1، 4-2)</div>
+            <div class="grid-4">
+              <div class="field"><label>نوع الإشغال — المعامل I (الجدول 3-3)</label>
+                <select id="b-occ" onchange="applySyrianTables(); calcAll();">
+                  <option value="1.00" selected>3- المنشآت الأخرى (سكني / تجاري) — I = 1.00</option>
+                  <option value="1.25">1- المرافق الرئيسية (مشافي / طوارئ) — I = 1.25</option>
+                  <option value="1.25h">2- المرافق الخطرة — I = 1.25</option>
+                </select>
+              </div>
+              <div class="field"><label>المنطقة الزلزالية Z (الملحق 2)</label>
+                <select id="b-zone" onchange="applySyrianTables(); calcAll();">
+                  <option value="1">المنطقة 1 (Z = 0.075)</option>
+                  <option value="2A">المنطقة 2A (Z = 0.15)</option>
+                  <option value="2B">المنطقة 2B (Z = 0.20)</option>
+                  <option value="2C">المنطقة 2C (Z = 0.25)</option>
+                  <option value="3" selected>المنطقة 3 (Z = 0.30)</option>
+                  <option value="4">المنطقة 4 (Z = 0.40)</option>
+                </select>
+              </div>
+              <div class="field"><label>صنف التربة (الجدول 3-2)</label>
+                <select id="b-soil" onchange="applySyrianTables(); calcAll();">
+                  <option value="SA">SA — صخر صلب (قاسي)</option>
+                  <option value="SB">SB — صخر</option>
+                  <option value="SC" selected>SC — تربة كثيفة / صخر طري</option>
+                  <option value="SD">SD — تربة صلبة</option>
+                  <option value="SE">SE — تربة طرية</option>
+                  <option value="SF">SF — دراسة موقعية خاصة</option>
+                </select>
+              </div>
+              <div class="field"><label>تماثل الجملة الإنشائية بالاتجاهين</label>
+                <select id="b-same-sys" onchange="toggleYSystem(); applySyrianTables(); calcAll();">
+                  <option value="same" selected>نفس الجملة بالاتجاهين (X و Y)</option>
+                  <option value="diff">جملتان مختلفتان (X يختلف عن Y)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3" id="zone4-row" style="display:none;margin-top:10px;">
+              <div class="field"><label>نمط المصدر الزلزالي (الجدول 3-13)</label>
+                <select id="b-src" onchange="applySyrianTables(); calcAll();">
+                  <option value="A">النمط A (M ≥ 7.0, SR ≥ 5)</option>
+                  <option value="B" selected>النمط B</option>
+                  <option value="C">النمط C (M &lt; 6.5, SR ≤ 2)</option>
+                </select>
+              </div>
+              <div class="field"><label>المسافة عن الصدع (km) — الجداول 3-11 / 3-12</label><input type="number" step="0.5" id="b-dist" value="10" oninput="applySyrianTables(); calcAll();" /></div>
+              <div class="field"><label>معاملا القرب المحسوبان (Na / Nv)</label><input id="b-nanv" readonly value="Na = 1.00 | Nv = 1.00" /></div>
+            </div>
+
+            <div class="grid-2" style="margin-top:10px;">
+              <div class="field"><label>الجملة الإنشائية بالاتجاه X — المعامل Rx و Ct (الجدولان 4-1 و 4-2)</label>
+                <select id="b-sys-x" onchange="applySyrianTables(); calcAll();">
+                  <option value="4.5|0.0488">جدران قص فقط (الجدول 4-1/4-2) — R = 4.5, Ct = 0.0488</option>
+                  <option value="5.0|0.0488">ثنائية متوسطة (الإطارات ≥ 25%) — R = 5.0, Ct = 0.0488</option>
+                  <option value="5.5|0.0488">ثنائية متوسطة (الإطارات ≥ 50%) — R = 5.5, Ct = 0.0488</option>
+                  <option value="6.0|0.0731">إطارات متوسطة محلية — R = 6.0, Ct = 0.0731</option>
+                  <option value="6.0|0.0488">ثنائية خاصة (الإطارات ≥ 25%) — R = 6.0, Ct = 0.0488</option>
+                  <option value="7.0|0.0488">ثنائية خاصة (الإطارات ≥ 50%) — R = 7.0, Ct = 0.0488</option>
+                  <option value="8.0|0.0731">إطارات خاصة محلية — R = 8.0, Ct = 0.0731</option>
+                  <option value="8.5|0.0488" selected>جملة ثنائية خاصة UBC97 — R = 8.5, Ct = 0.0488</option>
+                </select>
+              </div>
+              <div class="field" id="sys-y-wrap" style="display:none;"><label>الجملة الإنشائية بالاتجاه Y — المعامل Ry و Ct</label>
+                <select id="b-sys-y" onchange="applySyrianTables(); calcAll();">
+                  <option value="4.5|0.0488">جدران قص فقط — R = 4.5, Ct = 0.0488</option>
+                  <option value="5.0|0.0488">ثنائية متوسطة (≥ 25%) — R = 5.0, Ct = 0.0488</option>
+                  <option value="5.5|0.0488">ثنائية متوسطة (≥ 50%) — R = 5.5, Ct = 0.0488</option>
+                  <option value="6.0|0.0731" selected>إطارات متوسطة محلية — R = 6.0, Ct = 0.0731</option>
+                  <option value="6.0|0.0488">ثنائية خاصة (≥ 25%) — R = 6.0, Ct = 0.0488</option>
+                  <option value="7.0|0.0488">ثنائية خاصة (≥ 50%) — R = 7.0, Ct = 0.0488</option>
+                  <option value="8.0|0.0731">إطارات خاصة محلية — R = 8.0, Ct = 0.0731</option>
+                  <option value="8.5|0.0488">جملة ثنائية خاصة UBC97 — R = 8.5, Ct = 0.0488</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="sec-divider">ثالثاً: الارتفاع الزلزالي والأوزان من ETABS + المعاملات المستخرجة تلقائياً</div>
+            <div class="grid-4">
+              <div class="field"><label>الارتفاع الزلزالي hn (m) — بدون قبو وملحق</label><input type="number" step="0.1" id="b-hn" value="56.4" oninput="calcAll()" /></div>
+              <div class="field"><label>الوزن الميت الكلي W_DL (kN)</label><input type="number" step="10" id="b-wdl" value="203137.53" oninput="calcAll()" /></div>
+              <div class="field"><label>نسبة الحي الفعال W_LL (kN)</label><input type="number" step="10" id="b-wll" value="0" oninput="calcAll()" /></div>
+              <div class="field"><label>الأدوار الديناميكية TBX / TBY (مربوطة من القسم 1)</label><input id="b-tb-sync" readonly value="TBX=2.734s | TBY=2.636s" /></div>
+
+              <div class="field"><label>Ca (الجدول 3-9)</label><input type="number" step="0.01" id="b-ca" value="0.33" oninput="calcAll()" /></div>
+              <div class="field"><label>Cv (الجدول 3-10)</label><input type="number" step="0.01" id="b-cv" value="0.45" oninput="calcAll()" /></div>
+              <div class="field"><label>Rx / Ry</label><input id="b-r-disp" readonly value="Rx = 8.5 | Ry = 8.5" /></div>
+              <div class="field"><label>معامل الأهمية I</label><input type="number" step="0.05" id="b-I" value="1.00" oninput="calcAll()" /></div>
+            </div>
+
+            <div class="kpi-grid" id="base-kpis"></div>
+
+            <div class="charts-grid">
+              <div class="chart-wrap">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong style="font-size:13px;">📈 منحني طيف الاستجابة المرن (Sa/g — T)</strong>
+                  <span style="font-size:11px;color:var(--muted);" id="spec-meta"></span>
+                </div>
+                <canvas id="spectrumCanvas"></canvas>
+              </div>
+              <div class="chart-wrap">
+                <div style="margin-bottom:6px;"><strong style="font-size:13px;">📊 مقارنة القص القاعدي التصميمي (VX / VY)</strong></div>
+                <canvas id="shearBarCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="eng-box" id="base-conclusion"></div>
+
+            <div class="step-footer">
+              <button type="button" class="btn" onclick="openView('modal')">→ السابق: أنماط الاهتزاز</button>
+              <button type="button" class="btn btn-brand" onclick="openView('ecc')">التالي: اللامركزية المتأصلة (CM/CR) ←</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: ECCENTRICITY ==================== -->
+        <section id="view-ecc" class="view">
+          <div class="card">
+            <div class="card-head">
+              <h2>3. اللامركزية المتأصلة بين مركز الكتلة (CM) ومركز الصلابة (CR)</h2>
+              <div class="head-actions">
+                <span class="code-ref">الملحق 2 — البند 4-1-2 (≤ 20%)</span>
+                <button type="button" class="btn btn-sm" onclick="printSingleSection('ecc')">🖨️ طباعة القسم</button>
+              </div>
+            </div>
+
+            <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <button type="button" class="btn btn-sm btn-brand" onclick="togglePaste('paste-ecc')">📋 لصق من ETABS</button>
+              <button type="button" class="btn btn-sm" onclick="addEccRow()">➕ إضافة طابق</button>
+            </div>
+
+            <div class="paste-box" id="paste-ecc">
+              <textarea id="txt-paste-ecc" placeholder="Story	XCM	YCM	XCR	YCR	DX	DY"></textarea>
+              <button type="button" class="btn btn-brand btn-sm" style="margin-top:6px;" onclick="applyPasteEcc()">تطبيق البيانات</button>
+            </div>
+
+            <div class="kpi-grid" id="ecc-kpis"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الطابق / الديافرام</th><th>XCM (m)</th><th>YCM (m)</th><th>XCR (m)</th><th>YCR (m)</th><th>DX (m)</th><th>DY (m)</th><th>ex (m)</th><th>ey (m)</th><th>|ex|/DX %</th><th>|ey|/DY %</th><th>التحقق (≤20%)</th><th class="no-print">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="ecc-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="eng-box" id="ecc-conclusion"></div>
+
+            <div class="step-footer">
+              <button type="button" class="btn" onclick="openView('base')">→ السابق: القص القاعدي</button>
+              <button type="button" class="btn btn-brand" onclick="openView('torsion')">التالي: عدم الانتظام على الفتل (اللي) ←</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: TORSION ==================== -->
+        <section id="view-torsion" class="view">
+          <div class="card">
+            <div class="card-head">
+              <h2>4. دراسة عدم الانتظام على الفتل / اللي (Torsional Irregularity)</h2>
+              <div class="head-actions">
+                <span class="code-ref">الملحق 2 — الجدول 3-5 (Δmax/Δavg ≤ 1.2)</span>
+                <button type="button" class="btn btn-sm" onclick="printSingleSection('torsion')">🖨️ طباعة القسم</button>
+              </div>
+            </div>
+
+            <div class="subtabs">
+              <button type="button" class="subtab active" onclick="switchTorsionCase('EXA', this)">الحالة EXA</button>
+              <button type="button" class="subtab" onclick="switchTorsionCase('EXB', this)">الحالة EXB</button>
+              <button type="button" class="subtab" onclick="switchTorsionCase('EYA', this)">الحالة EYA</button>
+              <button type="button" class="subtab" onclick="switchTorsionCase('EYB', this)">الحالة EYB</button>
+            </div>
+
+            <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <button type="button" class="btn btn-sm btn-brand" onclick="togglePaste('paste-tor')">📋 لصق من ETABS</button>
+              <button type="button" class="btn btn-sm" onclick="addTorRow()">➕ إضافة طابق</button>
+            </div>
+
+            <div class="paste-box" id="paste-tor">
+              <textarea id="txt-paste-tor" placeholder="Story	Δmax(mm)	Δavg(mm)	δmax(mm)	δavg(mm)	D(m)"></textarea>
+              <button type="button" class="btn btn-brand btn-sm" style="margin-top:6px;" onclick="applyPasteTor()">تطبيق على الحالة الحالية</button>
+            </div>
+
+            <div class="kpi-grid" id="tor-kpis"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الطابق</th><th>Δmax (mm)</th><th>Δavg (mm)</th><th>Δmax/Δavg</th><th>δmax (mm)</th><th>δavg (mm)</th><th>δmax/δavg</th><th>Ax (1–3)</th><th>0.05·Ax %</th><th>البعد D (m)</th><th>ETABS Overwrite</th><th>التحقق</th><th class="no-print">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="tor-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="eng-box" id="tor-conclusion"></div>
+
+            <div class="step-footer">
+              <button type="button" class="btn" onclick="openView('ecc')">→ السابق: اللامركزية المتأصلة</button>
+              <button type="button" class="btn btn-brand" onclick="openView('soft')">التالي: الطابق اللين ←</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: SOFT STORY ==================== -->
+        <section id="view-soft" class="view">
+          <div class="card">
+            <div class="card-head">
+              <h2>5. عدم الانتظام في القساوة الجانبية — الطابق اللين (Soft Story)</h2>
+              <div class="head-actions">
+                <span class="code-ref">الملحق 2 — الجدول 3-4 (1) (≥ 0.70 / 0.80)</span>
+                <button type="button" class="btn btn-sm" onclick="printSingleSection('soft')">🖨️ طباعة القسم</button>
+              </div>
+            </div>
+
+            <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <button type="button" class="btn btn-sm btn-brand" onclick="togglePaste('paste-soft')">📋 لصق من ETABS</button>
+              <button type="button" class="btn btn-sm" onclick="addSoftRow()">➕ إضافة طابق</button>
+            </div>
+
+            <div class="paste-box" id="paste-soft">
+              <textarea id="txt-paste-soft" placeholder="Story	Kx(kN/m)	Ky(kN/m)"></textarea>
+              <button type="button" class="btn btn-brand btn-sm" style="margin-top:6px;" onclick="applyPasteSoft()">تطبيق البيانات</button>
+            </div>
+
+            <div class="kpi-grid" id="soft-kpis"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الطابق</th><th>Kx</th><th>Kx/K(i+1)</th><th>Kx/Kavg3</th><th>حالة X</th><th>Ky</th><th>Ky/K(i+1)</th><th>Ky/Kavg3</th><th>حالة Y</th><th class="no-print">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="soft-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="eng-box" id="soft-conclusion"></div>
+
+            <div class="step-footer">
+              <button type="button" class="btn" onclick="openView('torsion')">→ السابق: عدم الانتظام على الفتل</button>
+              <button type="button" class="btn btn-brand" onclick="openView('mass')">التالي: كتل الطوابق ←</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: MASS IRREGULARITY ==================== -->
+        <section id="view-mass" class="view">
+          <div class="card">
+            <div class="card-head">
+              <h2>6. عدم الانتظام في كتل الطوابق (Mass Irregularity)</h2>
+              <div class="head-actions">
+                <span class="code-ref">الملحق 2 — الجدول 3-4 (2) (≤ 150%)</span>
+                <button type="button" class="btn btn-sm" onclick="printSingleSection('mass')">🖨️ طباعة القسم</button>
+              </div>
+            </div>
+
+            <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <button type="button" class="btn btn-sm btn-brand" onclick="togglePaste('paste-mass')">📋 لصق من ETABS</button>
+              <button type="button" class="btn btn-sm" onclick="addMassRow()">➕ إضافة طابق</button>
+            </div>
+
+            <div class="paste-box" id="paste-mass">
+              <textarea id="txt-paste-mass" placeholder="Story	Mass(kg)"></textarea>
+              <button type="button" class="btn btn-brand btn-sm" style="margin-top:6px;" onclick="applyPasteMass()">تطبيق البيانات</button>
+            </div>
+
+            <div class="kpi-grid" id="mass-kpis"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الطابق</th><th>الكتلة Mi</th><th>Mi / M(أعلى)</th><th>Mi / M(أسفل)</th><th>الحد المسموح</th><th>التحقق</th><th class="no-print">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="mass-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="eng-box" id="mass-conclusion"></div>
+
+            <div class="step-footer">
+              <button type="button" class="btn" onclick="openView('soft')">→ السابق: الطابق اللين</button>
+              <button type="button" class="btn btn-brand" onclick="openView('drift')">التالي: الإزاحات والانتقالات ←</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 7: DRIFT & DISPLACEMENTS ==================== -->
+        <section id="view-drift" class="view">
+          <div class="card">
+            <div class="card-head">
+              <h2>7. معايرة الإزاحات الطابقية والانتقالات (Story Drift &amp; Displacements)</h2>
+              <div class="head-actions">
+                <span class="code-ref">الملحق 2 — البند 4-11</span>
+                <button type="button" class="btn btn-sm" onclick="printSingleSection('drift')">🖨️ طباعة القسم</button>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:12px;">
+              <div class="field"><label>الاتجاه المدروس</label>
+                <select id="dr-dir" onchange="calcDrift()">
+                  <option value="X" selected>الاتجاه X</option>
+                  <option value="Y">الاتجاه Y</option>
+                </select>
+              </div>
+              <div class="field"><label>معامل المطاوعة R</label><input type="number" step="0.5" id="dr-R" value="8.5" oninput="calcDrift()" /></div>
+              <div class="field"><label>الدور التحليلي TB (sec)</label><input type="number" step="0.01" id="dr-T" value="2.734" oninput="calcDrift()" /></div>
+              <div class="field"><label>معامل الإكساءات K (البند 4-11)</label>
+                <select id="dr-K" onchange="calcDrift()">
+                  <option value="360" selected>K = 360 (إكساءات تتأثر بالإزاحة)</option>
+                  <option value="240">K = 240 (إكساءات لا تتأثر بالإزاحة)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <button type="button" class="btn btn-sm btn-brand" onclick="togglePaste('paste-drift')">📋 لصق من ETABS</button>
+              <button type="button" class="btn btn-sm" onclick="addDriftRow()">➕ إضافة طابق</button>
+            </div>
+
+            <div class="paste-box" id="paste-drift">
+              <textarea id="txt-paste-drift" placeholder="Story	H(mm)	δx(mm)	δy(mm)"></textarea>
+              <button type="button" class="btn btn-brand btn-sm" style="margin-top:6px;" onclick="applyPasteDrift()">تطبيق البيانات</button>
+            </div>
+
+            <div class="kpi-grid" id="drift-kpis"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الطابق</th><th>H (mm)</th><th>H تراكمي</th><th>δ (mm)</th><th>Δs (mm)</th><th>ΔM = 0.7·R·Δs</th><th>Δa المسموح</th><th>تحقيق ΔM</th><th>0.7·Δs/H ≤ 1/K</th><th>δ ≤ Htot/K</th><th class="no-print">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="drift-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="eng-box" id="drift-conclusion"></div>
+
+            <div class="step-footer">
+              <button type="button" class="btn" onclick="openView('mass')">→ السابق: كتل الطوابق</button>
+              <button type="button" class="btn btn-brand" onclick="openView('pdelta')">التالي: تأثيرات P-Delta ←</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 8: P-DELTA ==================== -->
+        <section id="view-pdelta" class="view">
+          <div class="card">
+            <div class="card-head">
+              <h2>8. التحقق من تأثيرات الدرجة الثانية (P-Delta)</h2>
+              <div class="head-actions">
+                <span class="code-ref">الملحق 2 — البند 4-1-3 (θ ≤ 10%)</span>
+                <button type="button" class="btn btn-sm" onclick="printSingleSection('pdelta')">🖨️ طباعة القسم</button>
+              </div>
+            </div>
+
+            <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <button type="button" class="btn btn-sm btn-brand" onclick="togglePaste('paste-pd')">📋 لصق من ETABS</button>
+              <button type="button" class="btn btn-sm" onclick="addPdRow()">➕ إضافة طابق</button>
+            </div>
+
+            <div class="paste-box" id="paste-pd">
+              <textarea id="txt-paste-pd" placeholder="Story	hs(mm)	P(kN)	Vx(kN)	Ux(mm)	Vy(kN)	Uy(mm)"></textarea>
+              <button type="button" class="btn btn-brand btn-sm" style="margin-top:6px;" onclick="applyPastePd()">تطبيق البيانات</button>
+            </div>
+
+            <div class="kpi-grid" id="pd-kpis"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الطابق</th><th>hs (mm)</th><th>P (kN)</th><th>Vx (kN)</th><th>Ux (mm)</th><th>Δx (mm)</th><th>θx %</th><th>Vy (kN)</th><th>Uy (mm)</th><th>Δy (mm)</th><th>θy %</th><th>الحالة</th><th class="no-print">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="pd-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="eng-box" id="pd-conclusion"></div>
+
+            <div class="step-footer">
+              <button type="button" class="btn" onclick="openView('drift')">→ السابق: الإزاحات والانتقالات</button>
+              <button type="button" class="btn btn-brand" onclick="openView('report')">التالي: المذكرة الحسابية الشاملة ★ ←</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 9: FULL REPORT ==================== -->
+        <section id="view-report" class="view">
+          <div class="card">
+            <div class="card-head">
+              <h2>★ المذكرة الحسابية الشاملة والقرار الهندسي الختامي</h2>
+              <div class="head-actions no-print">
+                <button type="button" class="btn btn-sm btn-brand" onclick="printFullReport()">🖨️ طباعة المذكرة الشاملة / PDF</button>
+                <button type="button" class="btn btn-sm btn-excel" onclick="exportExcelCSV()">📊 تصدير Excel</button>
+              </div>
+            </div>
+
+            <div id="report-body"></div>
+
+            <div class="step-footer">
+              <button type="button" class="btn" onclick="openView('pdelta')">→ السابق: تأثيرات P-Delta</button>
+              <button type="button" class="btn btn-brand" onclick="openView('home')">العودة لغلاف المنظومة ⌂</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /* ===================== SYRIAN CODE ANNEX 2 TABLES ===================== */
+    const ZONE_Z = { '1': 0.075, '2A': 0.15, '2B': 0.20, '2C': 0.25, '3': 0.30, '4': 0.40 };
+
+    const SYRIAN_CA = {
+      '1':  { SA: 0.06, SB: 0.08, SC: 0.09, SD: 0.12, SE: 0.19, SF: 0.19 },
+      '2A': { SA: 0.12, SB: 0.15, SC: 0.18, SD: 0.22, SE: 0.30, SF: 0.30 },
+      '2B': { SA: 0.16, SB: 0.20, SC: 0.24, SD: 0.28, SE: 0.34, SF: 0.34 },
+      '2C': { SA: 0.20, SB: 0.25, SC: 0.29, SD: 0.32, SE: 0.35, SF: 0.35 },
+      '3':  { SA: 0.24, SB: 0.30, SC: 0.33, SD: 0.36, SE: 0.36, SF: 0.36 },
+      '4':  { SA: 0.32, SB: 0.40, SC: 0.40, SD: 0.44, SE: 0.36, SF: 0.44 }
+    };
+
+    const SYRIAN_CV = {
+      '1':  { SA: 0.06, SB: 0.08, SC: 0.13, SD: 0.18, SE: 0.26, SF: 0.26 },
+      '2A': { SA: 0.12, SB: 0.15, SC: 0.25, SD: 0.32, SE: 0.50, SF: 0.50 },
+      '2B': { SA: 0.16, SB: 0.20, SC: 0.32, SD: 0.40, SE: 0.64, SF: 0.64 },
+      '2C': { SA: 0.20, SB: 0.25, SC: 0.38, SD: 0.47, SE: 0.74, SF: 0.74 },
+      '3':  { SA: 0.24, SB: 0.30, SC: 0.45, SD: 0.54, SE: 0.84, SF: 0.84 },
+      '4':  { SA: 0.32, SB: 0.40, SC: 0.56, SD: 0.64, SE: 0.96, SF: 0.96 }
+    };
+
+    const VIEW_TITLES = {
+      home: 'غلاف منظومة المعايرات الزلزالية — الملحق 2',
+      modal: '1. أنماط الاهتزاز والمشاركة الكتلية',
+      base: '2. مواصفات المشروع والقص القاعدي وطيف الاستجابة',
+      ecc: '3. اللامركزية المتأصلة (CM / CR)',
+      torsion: '4. عدم الانتظام على الفتل (اللي)',
+      soft: '5. عدم الانتظام في القساوة (الطابق اللين)',
+      mass: '6. عدم الانتظام في كتل الطوابق',
+      drift: '7. معايرة الإزاحات والانتقالات الطابقية',
+      pdelta: '8. تحقيق تأثيرات P-Delta',
+      report: '★ المذكرة الحسابية الشاملة والقرار الهندسي'
+    };
+
+    /* ===================== GLOBAL STATE ===================== */
+    const state = {
+      modal: [],
+      ecc: [],
+      torsionCase: 'EXA',
+      torsion: { EXA: [], EXB: [], EYA: [], EYB: [] },
+      soft: [],
+      mass: [],
+      drift: [],
+      pdelta: [],
+      summary: {}
+    };
+
+    /* ===================== HELPERS ===================== */
+    function escHtml(val) {
+      return String(val === null || val === undefined ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmt(n, d) {
+      if (d === undefined) d = 3;
+      if (n === null || n === undefined || isNaN(n) || !isFinite(n)) return '—';
+      return Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', !!open);
+      document.getElementById('sb-backdrop').classList.toggle('open', !!open);
+    }
+
+    function setTheme(name) {
+      document.body.classList.remove('theme-navy', 'theme-blue');
+      if (name === 'navy') document.body.classList.add('theme-navy');
+      if (name === 'blue') document.body.classList.add('theme-blue');
+      drawCharts();
+    }
+
+    function toggleDark() {
+      document.body.classList.toggle('dark');
+      drawCharts();
+    }
+
+    function togglePaste(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('open');
+    }
+
+    function setDot(id, status) {
+      const el = document.getElementById('dot-' + id);
+      if (el) el.className = 'status-dot ' + (status || '');
+    }
+
+    function openView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById('view-' + id);
+      if (target) target.classList.add('active');
+      const btn = document.querySelector('.nav-item[data-view="' + id + '"]');
+      if (btn) btn.classList.add('active');
+      const titleEl = document.getElementById('topbar-title');
+      if (titleEl) titleEl.textContent = VIEW_TITLES[id] || '';
+      toggleSidebar(false);
+      if (id === 'base') setTimeout(drawCharts, 40);
+      if (id === 'report') buildReport();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ===================== SAFE CELL UPDATE / DELETE ===================== */
+    function updateCell(table, idx, field, rawVal, isText) {
+      const val = isText ? rawVal : (parseFloat(rawVal) || 0);
+      if (table === 'torsion') {
+        if (state.torsion[state.torsionCase][idx]) state.torsion[state.torsionCase][idx][field] = val;
+        calcTorsion(); buildReport();
+      } else if (state[table] && state[table][idx]) {
+        state[table][idx][field] = val;
+        if (table === 'modal') { calcModal(); calcBase(); }
+        else if (table === 'ecc') calcEcc();
+        else if (table === 'soft') calcSoft();
+        else if (table === 'mass') calcMass();
+        else if (table === 'drift') calcDrift();
+        else if (table === 'pdelta') calcPd();
+        buildReport();
+      }
+    }
+
+    function deleteRow(table, idx) {
+      if (table === 'torsion') {
+        state.torsion[state.torsionCase].splice(idx, 1);
+        calcTorsion();
+      } else if (state[table]) {
+        state[table].splice(idx, 1);
+        if (table === 'modal') { calcModal(); calcBase(); }
+        else if (table === 'ecc') calcEcc();
+        else if (table === 'soft') calcSoft();
+        else if (table === 'mass') calcMass();
+        else if (table === 'drift') calcDrift();
+        else if (table === 'pdelta') calcPd();
+      }
+      buildReport();
+    }
+
+    /* ===================== SYRIAN CODE PARAMETERS ===================== */
+    function interp(x, pts) {
+      if (x <= pts[0][0]) return pts[0][1];
+      if (x >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+        if (x >= x0 && x <= x1) return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+      }
+      return 1.0;
+    }
+
+    function getNearSource(src, dist) {
+      const naPts = {
+        A: [[2, 1.5], [5, 1.2], [10, 1.0]],
+        B: [[2, 1.3], [5, 1.0], [10, 1.0]],
+        C: [[2, 1.0], [10, 1.0]]
+      };
+      const nvPts = {
+        A: [[2, 2.0], [5, 1.6], [10, 1.2], [15, 1.0]],
+        B: [[2, 1.6], [5, 1.2], [10, 1.0], [15, 1.0]],
+        C: [[2, 1.0], [15, 1.0]]
+      };
+      return {
+        Na: interp(dist, naPts[src] || naPts.C),
+        Nv: interp(dist, nvPts[src] || nvPts.C)
+      };
+    }
+
+    function toggleYSystem() {
+      const diff = document.getElementById('b-same-sys').value === 'diff';
+      document.getElementById('sys-y-wrap').style.display = diff ? 'flex' : 'none';
+    }
+
+    function applySyrianTables() {
+      const z = document.getElementById('b-zone').value;
+      const s = document.getElementById('b-soil').value;
+      const occ = document.getElementById('b-occ').value;
+      const Ival = occ.startsWith('1.25') ? 1.25 : 1.00;
+      document.getElementById('b-I').value = Ival.toFixed(2);
+
+      const isZ4 = (z === '4');
+      document.getElementById('zone4-row').style.display = isZ4 ? 'grid' : 'none';
+
+      let Na = 1.0, Nv = 1.0;
+      if (isZ4) {
+        const src = document.getElementById('b-src').value;
+        const dist = parseFloat(document.getElementById('b-dist').value) || 10;
+        const ns = getNearSource(src, dist);
+        Na = ns.Na;
+        Nv = ns.Nv;
+        document.getElementById('b-nanv').value = 'Na = ' + Na.toFixed(2) + ' | Nv = ' + Nv.toFixed(2);
+      }
+
+      const ca = (SYRIAN_CA[z][s] || 0.33) * (isZ4 ? Na : 1);
+      const cv = (SYRIAN_CV[z][s] || 0.45) * (isZ4 ? Nv : 1);
+      document.getElementById('b-ca').value = ca.toFixed(3);
+      document.getElementById('b-cv').value = cv.toFixed(3);
+
+      const [rx] = document.getElementById('b-sys-x').value.split('|').map(Number);
+      const same = document.getElementById('b-same-sys').value === 'same';
+      const [ry] = (same ? document.getElementById('b-sys-x').value : document.getElementById('b-sys-y').value).split('|').map(Number);
+      document.getElementById('b-r-disp').value = 'Rx = ' + rx + ' | Ry = ' + ry;
+      document.getElementById('dr-R').value = rx;
+    }
+
+    /* ===================== STORY TABLE GENERATOR ===================== */
+    function generateStoryTables() {
+      const floors = Math.max(1, Math.min(60, parseInt(document.getElementById('p-floors').value, 10) || 10));
+      const bases = Math.max(0, Math.min(10, parseInt(document.getElementById('p-basements').value, 10) || 0));
+      const names = [];
+      for (let i = floors; i >= 1; i--) names.push('STORY ' + i);
+      for (let b = 1; b <= bases; b++) names.push('BASEMENT ' + b);
+
+      state.ecc = names.map(s => ({ s, xcm: 15, ycm: 15, xcr: 15, ycr: 14.2, dx: 30, dy: 30 }));
+      ['EXA', 'EXB', 'EYA', 'EYB'].forEach(k => {
+        state.torsion[k] = names.map((s, idx) => ({
+          s, dmax: 7.5, davg: 7.0,
+          umax: Math.max(2, (names.length - idx) * 7.5),
+          uavg: Math.max(2, (names.length - idx) * 7.0),
+          D: 30
+        }));
+      });
+      state.soft = names.map((s, idx) => ({ s, kx: 220000 + idx * 15000, ky: 215000 + idx * 15000 }));
+      state.mass = names.map(s => ({ s, m: 1200000 }));
+      state.drift = names.map((s, idx) => ({
+        s, h: 3300,
+        ux: Math.max(2, (names.length - idx) * 6.5),
+        uy: Math.max(2, (names.length - idx) * 6.8)
+      }));
+      state.pdelta = names.map((s, idx) => ({
+        s, hs: 3300, P: (idx + 1) * 14000,
+        vx: 1500 + idx * 450, ux: Math.max(2, (names.length - idx) * 6.5),
+        vy: 1450 + idx * 430, uy: Math.max(2, (names.length - idx) * 6.8)
+      }));
+
+      calcAll();
+      showToast('✅ تم توليد الجداول لـ ' + floors + ' طابق و ' + bases + ' قبو');
+    }
+
+    /* ===================== 1. MODAL ANALYSIS ===================== */
+    function calcModal() {
+      const tb = document.getElementById('modal-tbody');
+      if (!tb) return;
+
+      tb.innerHTML = state.modal.map((r, i) => {
+        const dom = (r.ux >= r.uy && r.ux >= r.rz) ? 'UX' : (r.uy >= r.ux && r.uy >= r.rz ? 'UY' : 'RZ');
+        let evalBadge = '<span class="badge b-ok">انتقالي سليم</span>';
+        if ((i === 0 || i === 1) && dom === 'RZ') evalBadge = '<span class="badge b-bad">⚠️ فتلي مسيطر!</span>';
+        else if (i === 2 && dom === 'RZ') evalBadge = '<span class="badge b-ok">فتلي بالثالث (مثالي)</span>';
+        else if (i > 2) evalBadge = '<span class="badge b-muted">نمط ثانوي</span>';
+
+        return '<tr>' +
+          '<td><b>' + (i + 1) + '</b></td>' +
+          '<td><input type="number" step="0.001" value="' + r.T + '" onchange="updateCell(\'modal\',' + i + ',\'T\',this.value)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.ux + '" onchange="updateCell(\'modal\',' + i + ',\'ux\',this.value)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.uy + '" onchange="updateCell(\'modal\',' + i + ',\'uy\',this.value)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.sux + '" onchange="updateCell(\'modal\',' + i + ',\'sux\',this.value)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.suy + '" onchange="updateCell(\'modal\',' + i + ',\'suy\',this.value)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.rz + '" onchange="updateCell(\'modal\',' + i + ',\'rz\',this.value)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.srz + '" onchange="updateCell(\'modal\',' + i + ',\'srz\',this.value)"></td>' +
+          '<td><b>' + dom + '</b></td>' +
+          '<td>' + evalBadge + '</td>' +
+          '<td class="no-print"><button type="button" class="btn btn-sm" onclick="deleteRow(\'modal\',' + i + ')">✕</button></td>' +
+        '</tr>';
+      }).join('');
+
+      if (!state.modal.length) return;
+
+      const doms = state.modal.map(r => (r.ux >= r.uy && r.ux >= r.rz) ? 'UX' : (r.uy >= r.ux && r.uy >= r.rz ? 'UY' : 'RZ'));
+      const m1 = doms[0] || '—', m2 = doms[1] || '—', m3 = doms[2] || '—';
+      let bestX = state.modal[0], bestY = state.modal[0];
+      state.modal.forEach(r => {
+        if (r.ux > (bestX ? bestX.ux : -1)) bestX = r;
+        if (r.uy > (bestY ? bestY.uy : -1)) bestY = r;
+      });
+      const last = state.modal[state.modal.length - 1];
+      const suxPct = last.sux <= 1.05 ? last.sux * 100 : last.sux;
+      const suyPct = last.suy <= 1.05 ? last.suy * 100 : last.suy;
+
+      const torsionBad = (m1 === 'RZ' || m2 === 'RZ');
+      const massBad = (suxPct < 90 || suyPct < 90);
+      const status = torsionBad ? 'bad' : (massBad ? 'warn' : 'ok');
+
+      document.getElementById('modal-kpis').innerHTML =
+        '<div class="kpi ' + (m1 === 'RZ' ? 'bad' : 'ok') + '"><div class="k-label">النمط الأول</div><div class="k-val">' + m1 + ' (' + fmt(state.modal[0].T, 3) + 's)</div><div class="k-sub">' + (m1 === 'RZ' ? 'فتلي مسيطر — مرفوض' : 'انتقالي سليم') + '</div></div>' +
+        '<div class="kpi ' + (m2 === 'RZ' ? 'bad' : 'ok') + '"><div class="k-label">النمط الثاني</div><div class="k-val">' + m2 + ' (' + fmt(state.modal[1] ? state.modal[1].T : 0, 3) + 's)</div><div class="k-sub">' + (m2 === 'RZ' ? 'فتلي مسيطر — غير مرغوب' : 'انتقالي سليم') + '</div></div>' +
+        '<div class="kpi"><div class="k-label">TBX / TBY المستخرجتان</div><div class="k-val">' + fmt(bestX.T, 3) + ' / ' + fmt(bestY.T, 3) + 's</div><div class="k-sub">مربوطة آلياً بالقص القاعدي</div></div>' +
+        '<div class="kpi ' + (suxPct >= 90 ? 'ok' : 'bad') + '"><div class="k-label">المشاركة Sum UX</div><div class="k-val">' + fmt(suxPct, 1) + '%</div><div class="k-sub">الحد الأدنى ≥ 90%</div></div>' +
+        '<div class="kpi ' + (suyPct >= 90 ? 'ok' : 'bad') + '"><div class="k-label">المشاركة Sum UY</div><div class="k-val">' + fmt(suyPct, 1) + '%</div><div class="k-sub">الحد الأدنى ≥ 90%</div></div>';
+
+      const msgs = [];
+      if (torsionBad) {
+        msgs.push('❌ <b>النمط الفتلي (RZ) مسيطر في النمط ' + (m1 === 'RZ' ? 'الأول' : 'الثاني') + ':</b> يعكس توزيعاً غير متوازن لجدران القص. يُنصح بنقل أو إضافة جدران قص على المحيط الخارجي للمسقط لرفع القساوة الفتلية.');
+      } else {
+        msgs.push('✅ <b>سلوك ديناميكي سليم:</b> النمطان الأول والثاني انتقاليان (' + m1 + ' ثم ' + m2 + ')، والدور التحليلي المستخرج هو TBX = ' + fmt(bestX.T, 3) + 's و TBY = ' + fmt(bestY.T, 3) + 's.');
+      }
+      if (massBad) {
+        msgs.push('⚠️ <b>المشاركة الكتلية أقل من 90%:</b> يجب زيادة عدد الأنماط في ETABS (أو استخدام Ritz Vectors) حتى تتجاوز SumUX و SumUY نسبة 90% وفق البند (5-5-2).');
+      } else {
+        msgs.push('✅ <b>شرط المشاركة الكتلية (≥ 90%) محقق</b> في الاتجاهين الرئيسيين.');
+      }
+
+      const box = document.getElementById('modal-conclusion');
+      box.className = 'eng-box ' + status;
+      box.innerHTML = '<h4>🧠 الاستنتاج الهندسي لأنماط الاهتزاز:</h4><ul>' + msgs.map(m => '<li>' + m + '</li>').join('') + '</ul>';
+
+      document.getElementById('b-tb-sync').value = 'TBX=' + fmt(bestX.T, 3) + 's | TBY=' + fmt(bestY.T, 3) + 's';
+      document.getElementById('dr-T').value = bestX.T.toFixed(3);
+
+      state.summary.modal = { status, m1, m2, m3, suxPct, suyPct, tbx: bestX.T, tby: bestY.T, torsionBad, massBad };
+      setDot('modal', status);
+    }
+
+    function addModalRow() {
+      state.modal.push({ T: 0.4, ux: 0.02, uy: 0.02, sux: 0.95, suy: 0.95, rz: 0.02, srz: 0.95 });
+      calcModal(); calcBase(); buildReport();
+    }
+
+    function applyPasteModal() {
+      const lines = document.getElementById('txt-paste-modal').value.trim().split(/\r?\n/);
+      const rows = [];
+      lines.forEach(l => {
+        const c = l.trim().split(/[\t,;]+/).map(x => parseFloat(x));
+        if (c.length >= 7 && !isNaN(c[1])) {
+          rows.push({ T: c[1], ux: c[2] || 0, uy: c[3] || 0, sux: c[4] || 0, suy: c[5] || 0, rz: c[6] || 0, srz: c[7] || 0 });
+        }
+      });
+      if (rows.length) {
+        state.modal = rows;
+        calcModal(); calcBase(); buildReport();
+        togglePaste('paste-modal');
+        showToast('✅ تم لصق ' + rows.length + ' نمط اهتزاز');
+      }
+    }
+
+    /* ===================== 2. BASE SHEAR & SPECTRUM ===================== */
+    function calcBase() {
+      const z = document.getElementById('b-zone').value;
+      const Zval = ZONE_Z[z] || 0.30;
+      const soil = document.getElementById('b-soil').value;
+      const Ca = parseFloat(document.getElementById('b-ca').value) || 0.33;
+      const Cv = parseFloat(document.getElementById('b-cv').value) || 0.45;
+      const I = parseFloat(document.getElementById('b-I').value) || 1.0;
+      const hn = parseFloat(document.getElementById('b-hn').value) || 10;
+      const Wdl = parseFloat(document.getElementById('b-wdl').value) || 0;
+      const Wll = parseFloat(document.getElementById('b-wll').value) || 0;
+      const W = Wdl + Wll;
+
+      const [Rx, Ctx] = document.getElementById('b-sys-x').value.split('|').map(Number);
+      const same = document.getElementById('b-same-sys').value === 'same';
+      const [Ry, Cty] = (same ? document.getElementById('b-sys-x').value : document.getElementById('b-sys-y').value).split('|').map(Number);
+
+      let Nv = 1.0;
+      if (z === '4') {
+        Nv = getNearSource(document.getElementById('b-src').value, parseFloat(document.getElementById('b-dist').value) || 10).Nv;
+      }
+
+      const limitMult = (z === '4') ? 1.3 : 1.4;
+      const Tax = Ctx * Math.pow(hn, 0.75);
+      const Tay = Cty * Math.pow(hn, 0.75);
+      const TlimX = limitMult * Tax;
+      const TlimY = limitMult * Tay;
+
+      const Tbx = (state.summary.modal && state.summary.modal.tbx) ? state.summary.modal.tbx : Tax;
+      const Tby = (state.summary.modal && state.summary.modal.tby) ? state.summary.modal.tby : Tay;
+
+      const Tx = Math.min(Tbx, TlimX);
+      const Ty = Math.min(Tby, TlimY);
+
+      const Ts = Cv / (2.5 * Ca);
+      const T0 = 0.2 * Ts;
+
+      function specSa(T) {
+        if (T <= 0) return Ca;
+        if (T < T0) return Ca + (1.5 * Ca) * (T / T0);
+        if (T <= Ts) return 2.5 * Ca;
+        return Cv / T;
+      }
+
+      function computeV(T, R) {
+        const Sa = specSa(T);
+        const Vcalc = (Cv * I / (R * T)) * W;
+        const Vmax = (2.5 * Ca * I / R) * W;
+        let Vmin = 0.11 * Ca * I * W;
+        if (z === '4') Vmin = Math.max(Vmin, (0.8 * Zval * Nv * I / R) * W);
+        const V = Math.max(Vmin, Math.min(Vcalc, Vmax));
+        return { Sa, V, Vmax, Vmin };
+      }
+
+      const resX = computeV(Tx, Rx);
+      const resY = computeV(Ty, Ry);
+
+      const mustDynamic = (hn > 73) || (soil === 'SF' && Math.max(Tx, Ty) > 0.7);
+      const status = mustDynamic ? 'warn' : 'ok';
+
+      const kpis = [
+        { l: 'الدور التقريبي Tax / Tay', v: fmt(Tax, 3) + ' / ' + fmt(Tay, 3) + ' s', s: 'الحد الأقصى (' + limitMult + 'Ta) = ' + fmt(TlimX, 3) + 's', c: '' },
+        { l: 'الدور المعتمد TX / TY', v: fmt(Tx, 3) + ' / ' + fmt(Ty, 3) + ' s', s: 'الأصغر بين TB و ' + limitMult + 'Ta', c: 'ok' },
+        { l: 'نقاط الطيف T0 / Ts', v: fmt(T0, 3) + ' / ' + fmt(Ts, 3) + ' s', s: 'القمة 2.5·Ca = ' + fmt(2.5 * Ca, 3) + 'g', c: '' },
+        { l: 'القص القاعدي VX', v: fmt(resX.V, 1) + ' kN', s: 'نسبة VX/W = ' + fmt(W > 0 ? (resX.V / W) * 100 : 0, 2) + '% (Rx=' + Rx + ')', c: 'ok' },
+        { l: 'القص القاعدي VY', v: fmt(resY.V, 1) + ' kN', s: 'نسبة VY/W = ' + fmt(W > 0 ? (resY.V / W) * 100 : 0, 2) + '% (Ry=' + Ry + ')', c: 'ok' },
+        { l: 'الوزن الزلزالي W', v: fmt(W, 1) + ' kN', s: 'Vmin = ' + fmt(resX.Vmin, 1) + ' kN', c: '' }
+      ];
+
+      document.getElementById('base-kpis').innerHTML = kpis.map(k =>
+        '<div class="kpi ' + k.c + '"><div class="k-label">' + k.l + '</div><div class="k-val">' + k.v + '</div><div class="k-sub">' + k.s + '</div></div>'
+      ).join('');
+
+      document.getElementById('spec-meta').textContent = 'Ca=' + Ca + ' | Cv=' + Cv + ' | T0=' + fmt(T0, 3) + 's | Ts=' + fmt(Ts, 3) + 's';
+
+      const notes = [];
+      if (Tx > Ts) {
+        notes.push('يقع الدور التصميمي (<b>' + fmt(Tx, 3) + 's</b>) في <b>الفرع الهابط للطيف (T &gt; Ts = ' + fmt(Ts, 3) + 's)</b>، مما يخفض التسارع الطيفي عكسياً مع الدور.');
+      } else if (Tx >= T0) {
+        notes.push('يقع الدور التصميمي (<b>' + fmt(Tx, 3) + 's</b>) ضمن <b>هضبة الذروة للطيف (T0 → Ts)</b> بأقصى تسارع طيفي (' + fmt(2.5 * Ca, 3) + 'g).');
+      } else {
+        notes.push('يقع الدور التصميمي في المنطقة الصلبة (T &lt; T0).');
+      }
+      if (Tbx > TlimX) notes.push('تم تقييد الدور التحليلي TBX (' + fmt(Tbx, 3) + 's) بالحد الأقصى للكود ' + limitMult + 'Ta = <b>' + fmt(TlimX, 3) + 's</b> لحساب القص التصميمي.');
+      if (hn > 73) notes.push('⚠️ ارتفاع المبنى (' + hn + 'm) يتجاوز 73 متراً — <b>التحليل الديناميكي إلزامي وفق البند (3-9-4-أ)</b>.');
+      if (soil === 'SF') notes.push('⚠️ صنف التربة SF يتطلب دراسة موقعية وتحليل ديناميكي وفق البند (3-9-4-د).');
+
+      const box = document.getElementById('base-conclusion');
+      box.className = 'eng-box ' + status;
+      box.innerHTML = '<h4>🧠 الاستنتاج الهندسي للقص القاعدي وطيف الاستجابة:</h4><ul>' + notes.map(n => '<li>' + n + '</li>').join('') + '</ul>';
+
+      state.summary.base = {
+        status, mustDynamic, Ca, Cv, T0, Ts, Tx, Ty, Rx, Ry, hn, W,
+        Vx: resX.V, Vy: resY.V, SaX: resX.Sa, SaY: resY.Sa,
+        text: 'Tdesign=' + fmt(Tx, 3) + '/' + fmt(Ty, 3) + 's | VX=' + fmt(resX.V, 1) + ' kN | VY=' + fmt(resY.V, 1) + ' kN'
+      };
+      setDot('base', status);
+      drawCharts();
+    }
+
+    function drawCharts() {
+      try {
+        drawSpectrum();
+        drawShearBars();
+      } catch (e) { /* ignore hidden canvas */ }
+    }
+
+    function drawSpectrum() {
+      const canvas = document.getElementById('spectrumCanvas');
+      if (!canvas || !state.summary.base) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 20) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = 270 * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = 270;
+      const pad = { l: 52, r: 22, t: 22, b: 38 };
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      const isDark = document.body.classList.contains('dark');
+
+      ctx.fillStyle = isDark ? '#0c1522' : '#f8fafc';
+      ctx.fillRect(0, 0, W, H);
+
+      const { Ca, Cv, T0, Ts, Tx, Ty, SaX } = state.summary.base;
+      const maxT = Math.max(3.5, Math.ceil((Math.max(Tx, Ty, Ts) + 0.8) * 2) / 2);
+      const maxSa = Math.max(2.5 * Ca * 1.18, 0.5);
+      const xOf = t => pad.l + (t / maxT) * pw;
+      const yOf = s => pad.t + ph - (s / maxSa) * ph;
+
+      ctx.strokeStyle = isDark ? '#1e293b' : '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = pad.t + (ph / 5) * i;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText((maxSa * (1 - i / 5)).toFixed(2) + 'g', pad.l - 6, y + 4);
+      }
+      for (let t = 0; t <= maxT; t += 0.5) {
+        const x = xOf(t);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(t.toFixed(1) + 's', x, H - pad.b + 16);
+      }
+
+      const pts = [[0, Ca], [T0, 2.5 * Ca], [Ts, 2.5 * Ca]];
+      for (let t = Ts + 0.05; t <= maxT; t += 0.05) pts.push([t, Cv / t]);
+
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), yOf(0));
+      pts.forEach(p => ctx.lineTo(xOf(p[0]), yOf(p[1])));
+      ctx.lineTo(xOf(maxT), yOf(0));
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, pad.t, 0, H - pad.b);
+      grad.addColorStop(0, 'rgba(15, 92, 82, 0.30)');
+      grad.addColorStop(1, 'rgba(15, 92, 82, 0.02)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      pts.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p[0]), yOf(p[1])) : ctx.lineTo(xOf(p[0]), yOf(p[1])));
+      ctx.strokeStyle = '#0f5c52';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(xOf(Ts), pad.t); ctx.lineTo(xOf(Ts), H - pad.b); ctx.stroke();
+      ctx.fillStyle = '#d97706';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('Ts=' + Ts.toFixed(2) + 's', xOf(Ts), pad.t + 12);
+
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xOf(Tx), yOf(SaX)); ctx.lineTo(xOf(Tx), H - pad.b); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(xOf(Tx), yOf(SaX), 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#dc2626'; ctx.fill();
+      ctx.fillStyle = isDark ? '#fca5a5' : '#b91c1c';
+      ctx.font = 'bold 11.5px sans-serif';
+      ctx.fillText('T=' + Tx.toFixed(2) + 's (Sa=' + SaX.toFixed(2) + 'g)', Math.min(xOf(Tx) + 12, W - 105), Math.max(pad.t + 18, yOf(SaX) - 10));
+
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#1e293b';
+      ctx.font = 'bold 11.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('الدور T (ثانية)', pad.l + pw / 2, H - 6);
+    }
+
+    function drawShearBars() {
+      const canvas = document.getElementById('shearBarCanvas');
+      if (!canvas || !state.summary.base) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 20) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = 270 * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = 270;
+      const isDark = document.body.classList.contains('dark');
+      ctx.fillStyle = isDark ? '#0c1522' : '#f8fafc';
+      ctx.fillRect(0, 0, W, H);
+
+      const { Vx, Vy } = state.summary.base;
+      const maxV = Math.max(Vx, Vy, 100) * 1.25;
+      const pad = { t: 30, b: 44 };
+      const ph = H - pad.t - pad.b;
+
+      const bars = [
+        { label: 'القص VX (kN)', val: Vx, color: '#0f5c52' },
+        { label: 'القص VY (kN)', val: Vy, color: '#1d4ed8' }
+      ];
+      const bw = Math.min(82, W * 0.25);
+      const gap = (W - bw * 2) / 3;
+
+      bars.forEach((b, idx) => {
+        const x = gap + idx * (bw + gap);
+        const bh = Math.max(6, (b.val / maxV) * ph);
+        const y = H - pad.b - bh;
+        ctx.fillStyle = b.color;
+        ctx.fillRect(x, y, bw, bh);
+
+        ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(fmt(b.val, 1) + ' kN', x + bw / 2, y - 8);
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(b.label, x + bw / 2, H - 16);
+      });
+    }
+
+    /* ===================== 3. INHERENT ECCENTRICITY ===================== */
+    function calcEcc() {
+      let maxEx = 0, maxEy = 0, badCount = 0;
+      document.getElementById('ecc-tbody').innerHTML = state.ecc.map((r, i) => {
+        const ex = r.xcm - r.xcr;
+        const ey = r.ycm - r.ycr;
+        const px = r.dx > 0 ? Math.abs(ex / r.dx) * 100 : 0;
+        const py = r.dy > 0 ? Math.abs(ey / r.dy) * 100 : 0;
+        if (px > maxEx) maxEx = px;
+        if (py > maxEy) maxEy = py;
+        const ok = (px <= 20 && py <= 20);
+        if (!ok) badCount++;
+        const grade = Math.max(px, py) <= 5 ? 'ممتاز' : (Math.max(px, py) <= 10 ? 'جيد جداً' : (ok ? 'محقق (كلفة أعلى)' : 'غير محقق >20%'));
+        const bCls = !ok ? 'b-bad' : (Math.max(px, py) > 10 ? 'b-warn' : 'b-ok');
+
+        return '<tr>' +
+          '<td><input class="txt" value="' + escHtml(r.s) + '" onchange="updateCell(\'ecc\',' + i + ',\'s\',this.value,true)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.xcm + '" onchange="updateCell(\'ecc\',' + i + ',\'xcm\',this.value)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.ycm + '" onchange="updateCell(\'ecc\',' + i + ',\'ycm\',this.value)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.xcr + '" onchange="updateCell(\'ecc\',' + i + ',\'xcr\',this.value)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.ycr + '" onchange="updateCell(\'ecc\',' + i + ',\'ycr\',this.value)"></td>' +
+          '<td><input type="number" step="0.1" value="' + r.dx + '" onchange="updateCell(\'ecc\',' + i + ',\'dx\',this.value)"></td>' +
+          '<td><input type="number" step="0.1" value="' + r.dy + '" onchange="updateCell(\'ecc\',' + i + ',\'dy\',this.value)"></td>' +
+          '<td>' + fmt(ex, 3) + '</td><td>' + fmt(ey, 3) + '</td>' +
+          '<td style="font-weight:800;color:' + (px > 20 ? 'var(--bad)' : 'var(--ok)') + '">' + fmt(px, 2) + '%</td>' +
+          '<td style="font-weight:800;color:' + (py > 20 ? 'var(--bad)' : 'var(--ok)') + '">' + fmt(py, 2) + '%</td>' +
+          '<td><span class="badge ' + bCls + '">' + grade + '</span></td>' +
+          '<td class="no-print"><button type="button" class="btn btn-sm" onclick="deleteRow(\'ecc\',' + i + ')">✕</button></td>' +
+        '</tr>';
+      }).join('');
+
+      const status = badCount > 0 ? 'bad' : (Math.max(maxEx, maxEy) > 10 ? 'warn' : 'ok');
+      document.getElementById('ecc-kpis').innerHTML =
+        '<div class="kpi ' + (maxEx <= 20 ? 'ok' : 'bad') + '"><div class="k-label">أقصى لامركزية |ex|/DX</div><div class="k-val">' + fmt(maxEx, 2) + '%</div><div class="k-sub">الحد الأقصى بالكود ≤ 20%</div></div>' +
+        '<div class="kpi ' + (maxEy <= 20 ? 'ok' : 'bad') + '"><div class="k-label">أقصى لامركزية |ey|/DY</div><div class="k-val">' + fmt(maxEy, 2) + '%</div><div class="k-sub">الحد الأقصى بالكود ≤ 20%</div></div>' +
+        '<div class="kpi ' + (badCount === 0 ? 'ok' : 'bad') + '"><div class="k-label">الطوابق المتجاوزة لـ 20%</div><div class="k-val">' + badCount + ' / ' + state.ecc.length + '</div><div class="k-sub">الملحق 2 — البند 4-1-2</div></div>';
+
+      const box = document.getElementById('ecc-conclusion');
+      box.className = 'eng-box ' + status;
+      box.innerHTML = badCount === 0
+        ? '<h4>✅ اللامركزية المتأصلة محققة ضمن شرط الكود السوري (≤ 20%)</h4><p>أقصى نسبة هي ' + fmt(Math.max(maxEx, maxEy), 2) + '% (تذكير: لا يُؤخذ سقف الملحق ولا البلكونات المحمولة في قياس DX, DY).</p>'
+        : '<h4>❌ تجاوز اللامركزية المتأصلة حد 20% في ' + badCount + ' طابق</h4><ul><li><b>المعالجة وفق البند (4-1-2):</b> الانتقال للتحليل الديناميكي، أو تعديل أطوال/مواقع جدران القص بالاتجاه المعامد للامركزية غير المحققة (تحقيق التناظر حول المحور المعامد).</li></ul>';
+
+      state.summary.ecc = { status, maxEx, maxEy, badCount };
+      setDot('ecc', status);
+    }
+
+    function addEccRow() {
+      state.ecc.push({ s: 'D' + (state.ecc.length + 1), xcm: 13.4, ycm: 13.2, xcr: 13.5, ycr: 10.0, dx: 27, dy: 27 });
+      calcEcc(); buildReport();
+    }
+
+    function applyPasteEcc() {
+      const lines = document.getElementById('txt-paste-ecc').value.trim().split(/\r?\n/);
+      const rows = [];
+      lines.forEach(l => {
+        const c = l.trim().split(/[\t,;]+/);
+        if (c.length >= 7 && !isNaN(parseFloat(c[1]))) {
+          rows.push({ s: c[0], xcm: +c[1], ycm: +c[2], xcr: +c[3], ycr: +c[4], dx: +c[5], dy: +c[6] });
+        }
+      });
+      if (rows.length) { state.ecc = rows; calcEcc(); buildReport(); togglePaste('paste-ecc'); showToast('✅ تم لصق ' + rows.length + ' طابق'); }
+    }
+
+    /* ===================== 4. TORSION ===================== */
+    function switchTorsionCase(c, btn) {
+      state.torsionCase = c;
+      document.querySelectorAll('#view-torsion .subtab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      calcTorsion();
+    }
+
+    function calcTorsion() {
+      const rows = state.torsion[state.torsionCase] || [];
+      let maxR = 0, irregCount = 0, extremeCount = 0, maxAx = 1;
+
+      document.getElementById('tor-tbody').innerHTML = rows.map((r, i) => {
+        const rD = r.davg > 0 ? r.dmax / r.davg : 0;
+        const rU = r.uavg > 0 ? r.umax / r.uavg : 0;
+        const axRaw = r.uavg > 0 ? Math.pow(r.umax / (1.2 * r.uavg), 2) : 0;
+        const ax = Math.min(3.0, Math.max(1.0, axRaw));
+        const ecc = 0.05 * ax;
+        const ovw = (rD > 1.2 && axRaw > 1) ? (ecc * r.D) : null;
+
+        if (rD > maxR) maxR = rD;
+        if (ax > maxAx) maxAx = ax;
+        let badge = '<span class="badge b-ok">منتظم</span>';
+        if (rD > 1.4) { badge = '<span class="badge b-bad">فتل شديد &gt;1.4</span>'; extremeCount++; irregCount++; }
+        else if (rD > 1.2) { badge = '<span class="badge b-warn">غير منتظم &gt;1.2</span>'; irregCount++; }
+
+        return '<tr>' +
+          '<td><input class="txt" value="' + escHtml(r.s) + '" onchange="updateCell(\'torsion\',' + i + ',\'s\',this.value,true)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.dmax + '" onchange="updateCell(\'torsion\',' + i + ',\'dmax\',this.value)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.davg + '" onchange="updateCell(\'torsion\',' + i + ',\'davg\',this.value)"></td>' +
+          '<td style="font-weight:800;color:' + (rD > 1.4 ? 'var(--bad)' : (rD > 1.2 ? 'var(--warn)' : 'var(--ok)')) + '">' + fmt(rD, 3) + '</td>' +
+          '<td><input type="number" step="0.01" value="' + r.umax + '" onchange="updateCell(\'torsion\',' + i + ',\'umax\',this.value)"></td>' +
+          '<td><input type="number" step="0.01" value="' + r.uavg + '" onchange="updateCell(\'torsion\',' + i + ',\'uavg\',this.value)"></td>' +
+          '<td>' + fmt(rU, 3) + '</td>' +
+          '<td><b>' + fmt(ax, 3) + '</b></td>' +
+          '<td>' + fmt(ecc * 100, 2) + '%</td>' +
+          '<td><input type="number" step="0.5" value="' + r.D + '" onchange="updateCell(\'torsion\',' + i + ',\'D\',this.value)"></td>' +
+          '<td><b>' + (ovw !== null ? fmt(ovw, 3) + ' m' : 'N/A') + '</b></td>' +
+          '<td>' + badge + '</td>' +
+          '<td class="no-print"><button type="button" class="btn btn-sm" onclick="deleteRow(\'torsion\',' + i + ')">✕</button></td>' +
+        '</tr>';
+      }).join('');
+
+      let globalIrreg = 0, globalExtreme = 0, globalMax = 0;
+      ['EXA', 'EXB', 'EYA', 'EYB'].forEach(k => {
+        (state.torsion[k] || []).forEach(r => {
+          const ratio = r.davg > 0 ? r.dmax / r.davg : 0;
+          if (ratio > globalMax) globalMax = ratio;
+          if (ratio > 1.4) globalExtreme++;
+          if (ratio > 1.2) globalIrreg++;
+        });
+      });
+
+      const status = extremeCount > 0 ? 'bad' : (irregCount > 0 ? 'warn' : 'ok');
+      const gStatus = globalExtreme > 0 ? 'bad' : (globalIrreg > 0 ? 'warn' : 'ok');
+
+      document.getElementById('tor-kpis').innerHTML =
+        '<div class="kpi ' + status + '"><div class="k-label">أقصى Δmax/Δavg (' + state.torsionCase + ')</div><div class="k-val">' + fmt(maxR, 3) + '</div><div class="k-sub">حد الانتظام ≤ 1.20</div></div>' +
+        '<div class="kpi ' + (irregCount > 0 ? 'warn' : 'ok') + '"><div class="k-label">طوابق غير منتظمة فتلياً</div><div class="k-val">' + irregCount + ' / ' + rows.length + '</div><div class="k-sub">فتل شديد (&gt;1.4): ' + extremeCount + '</div></div>' +
+        '<div class="kpi"><div class="k-label">أقصى معامل تضخيم Ax</div><div class="k-val">' + fmt(maxAx, 3) + '</div><div class="k-sub">مقيّد بين 1.0 و 3.0</div></div>';
+
+      const box = document.getElementById('tor-conclusion');
+      box.className = 'eng-box ' + status;
+      box.innerHTML = status === 'ok'
+        ? '<h4>✅ المبنى منتظم فتلياً في الحالة ' + state.torsionCase + '</h4><p>جميع الطوابق تحقق Δmax/Δavg ≤ 1.20 ولا حاجة لتضخيم اللامركزية الطارئة.</p>'
+        : '<h4>⚠️ عدم انتظام على الفتل في الحالة ' + state.torsionCase + '</h4><ul><li>أدخل قيم عمود <b>ETABS Overwrite</b> للطوابق غير المنتظمة في <i>Load Patterns → Modify Lateral Load → Overwrite Diaphragm Eccentricity</i>.</li><li>لتقليل الفتل إنشائياً: وزّع جدران القص بتناظر على المحيط الخارجي للمبنى.</li></ul>';
+
+      state.summary.torsion = { status: gStatus, globalMax, globalIrreg, globalExtreme };
+      setDot('torsion', gStatus);
+    }
+
+    function addTorRow() {
+      state.torsion[state.torsionCase].push({ s: 'STORY', dmax: 8, davg: 7, umax: 80, uavg: 70, D: 27 });
+      calcTorsion(); buildReport();
+    }
+
+    function applyPasteTor() {
+      const lines = document.getElementById('txt-paste-tor').value.trim().split(/\r?\n/);
+      const rows = [];
+      lines.forEach(l => {
+        const c = l.trim().split(/[\t,;]+/);
+        if (c.length >= 6 && !isNaN(parseFloat(c[1]))) {
+          rows.push({ s: c[0], dmax: +c[1], davg: +c[2], umax: +c[3], uavg: +c[4], D: +c[5] });
+        }
+      });
+      if (rows.length) { state.torsion[state.torsionCase] = rows; calcTorsion(); buildReport(); togglePaste('paste-tor'); showToast('✅ تم لصق ' + rows.length + ' طابق'); }
+    }
+
+    /* ===================== 5. SOFT STORY ===================== */
+    function calcSoft() {
+      let softCount = 0, extremeCount = 0;
+      document.getElementById('soft-tbody').innerHTML = state.soft.map((r, i) => {
+        const rx1 = (i > 0 && state.soft[i - 1].kx > 0) ? r.kx / state.soft[i - 1].kx : null;
+        const rx3 = (i >= 3) ? r.kx / ((state.soft[i - 1].kx + state.soft[i - 2].kx + state.soft[i - 3].kx) / 3) : null;
+        const ry1 = (i > 0 && state.soft[i - 1].ky > 0) ? r.ky / state.soft[i - 1].ky : null;
+        const ry3 = (i >= 3) ? r.ky / ((state.soft[i - 1].ky + state.soft[i - 2].ky + state.soft[i - 3].ky) / 3) : null;
+
+        const evalK = (r1, r3) => {
+          if (r1 === null) return { t: '—', c: '', bad: 0 };
+          if (r1 < 0.6 || (r3 !== null && r3 < 0.7)) return { t: 'لين جداً!', c: 'b-bad', bad: 2 };
+          if (r1 < 0.7 || (r3 !== null && r3 < 0.8)) return { t: 'طابق لين', c: 'b-warn', bad: 1 };
+          return { t: 'غير لين', c: 'b-ok', bad: 0 };
+        };
+        const ex = evalK(rx1, rx3), ey = evalK(ry1, ry3);
+        if (ex.bad === 2 || ey.bad === 2) extremeCount++;
+        if (ex.bad > 0 || ey.bad > 0) softCount++;
+
+        return '<tr>' +
+          '<td><input class="txt" value="' + escHtml(r.s) + '" onchange="updateCell(\'soft\',' + i + ',\'s\',this.value,true)"></td>' +
+          '<td><input type="number" step="100" value="' + r.kx + '" onchange="updateCell(\'soft\',' + i + ',\'kx\',this.value)"></td>' +
+          '<td>' + (rx1 !== null ? fmt(rx1, 3) : '—') + '</td><td>' + (rx3 !== null ? fmt(rx3, 3) : '—') + '</td>' +
+          '<td>' + (ex.c ? '<span class="badge ' + ex.c + '">' + ex.t + '</span>' : '—') + '</td>' +
+          '<td><input type="number" step="100" value="' + r.ky + '" onchange="updateCell(\'soft\',' + i + ',\'ky\',this.value)"></td>' +
+          '<td>' + (ry1 !== null ? fmt(ry1, 3) : '—') + '</td><td>' + (ry3 !== null ? fmt(ry3, 3) : '—') + '</td>' +
+          '<td>' + (ey.c ? '<span class="badge ' + ey.c + '">' + ey.t + '</span>' : '—') + '</td>' +
+          '<td class="no-print"><button type="button" class="btn btn-sm" onclick="deleteRow(\'soft\',' + i + ')">✕</button></td>' +
+        '</tr>';
+      }).join('');
+
+      const status = extremeCount > 0 ? 'bad' : (softCount > 0 ? 'warn' : 'ok');
+      document.getElementById('soft-kpis').innerHTML =
+        '<div class="kpi ' + status + '"><div class="k-label">عدد الطوابق اللينة</div><div class="k-val">' + softCount + '</div><div class="k-sub">Ki/K(i+1) ≥ 0.70 و Ki/Kavg3 ≥ 0.80</div></div>' +
+        '<div class="kpi ' + (extremeCount > 0 ? 'bad' : 'ok') + '"><div class="k-label">طوابق لينة جداً</div><div class="k-val">' + extremeCount + '</div><div class="k-sub">الجدول 3-4 (1)</div></div>';
+
+      const box = document.getElementById('soft-conclusion');
+      box.className = 'eng-box ' + status;
+      box.innerHTML = status === 'ok'
+        ? '<h4>✅ لا يوجد طابق لين (القساوة الجانبية منتظمة شاقولياً)</h4>'
+        : '<h4>❌ يوجد طابق لين (' + softCount + ' طابق)</h4><ul><li>يُلزم البند (3-9-4-ب) بالانتقال إلى التحليل الديناميكي أو زيادة قساوة الطابق اللين.</li></ul>';
+
+      state.summary.soft = { status, softCount, extremeCount };
+      setDot('soft', status);
+    }
+
+    function addSoftRow() { state.soft.push({ s: 'STORY', kx: 200000, ky: 200000 }); calcSoft(); buildReport(); }
+
+    function applyPasteSoft() {
+      const lines = document.getElementById('txt-paste-soft').value.trim().split(/\r?\n/);
+      const rows = [];
+      lines.forEach(l => {
+        const c = l.trim().split(/[\t,;]+/);
+        if (c.length >= 3 && !isNaN(parseFloat(c[1]))) rows.push({ s: c[0], kx: +c[1], ky: +c[2] });
+      });
+      if (rows.length) { state.soft = rows; calcSoft(); buildReport(); togglePaste('paste-soft'); showToast('✅ تم لصق ' + rows.length + ' طابق'); }
+    }
+
+    /* ===================== 6. MASS IRREGULARITY ===================== */
+    function calcMass() {
+      let badCount = 0, maxRatio = 0;
+      document.getElementById('mass-tbody').innerHTML = state.mass.map((r, i) => {
+        const rAbove = (i > 0 && state.mass[i - 1].m > 0) ? r.m / state.mass[i - 1].m : null;
+        const rBelow = (i < state.mass.length - 1 && state.mass[i + 1].m > 0) ? r.m / state.mass[i + 1].m : null;
+        const mR = Math.max(rAbove || 0, rBelow || 0);
+        if (mR > maxRatio) maxRatio = mR;
+        const ok = mR <= 1.5;
+        if (!ok) badCount++;
+
+        return '<tr>' +
+          '<td><input class="txt" value="' + escHtml(r.s) + '" onchange="updateCell(\'mass\',' + i + ',\'s\',this.value,true)"></td>' +
+          '<td><input type="number" step="100" value="' + r.m + '" onchange="updateCell(\'mass\',' + i + ',\'m\',this.value)"></td>' +
+          '<td>' + (rAbove !== null ? fmt(rAbove, 3) : '—') + '</td>' +
+          '<td>' + (rBelow !== null ? fmt(rBelow, 3) : '—') + '</td>' +
+          '<td>≤ 1.50</td>' +
+          '<td><span class="badge ' + (ok ? 'b-ok' : 'b-bad') + '">' + (ok ? 'منتظم' : 'غير منتظم &gt;1.5') + '</span></td>' +
+          '<td class="no-print"><button type="button" class="btn btn-sm" onclick="deleteRow(\'mass\',' + i + ')">✕</button></td>' +
+        '</tr>';
+      }).join('');
+
+      const status = badCount > 0 ? 'bad' : 'ok';
+      document.getElementById('mass-kpis').innerHTML =
+        '<div class="kpi ' + status + '"><div class="k-label">أقصى نسبة كتل متجاورة</div><div class="k-val">' + fmt(maxRatio, 3) + '</div><div class="k-sub">الحد المسموح ≤ 1.50</div></div>' +
+        '<div class="kpi ' + status + '"><div class="k-label">طوابق غير منتظمة كتلياً</div><div class="k-val">' + badCount + '</div><div class="k-sub">يُستثنى السقف الخفيف (الملحق)</div></div>';
+
+      const box = document.getElementById('mass-conclusion');
+      box.className = 'eng-box ' + status;
+      box.innerHTML = status === 'ok'
+        ? '<h4>✅ توزيع الكتل الشاقولي منتظم (≤ 150%)</h4>'
+        : '<h4>❌ عدم انتظام شاقولي في الكتل (' + badCount + ' طابق)</h4><ul><li>يتطلب الانتقال للتحليل الديناميكي وفق البند (3-9-4-ب).</li></ul>';
+
+      state.summary.mass = { status, badCount, maxRatio };
+      setDot('mass', status);
+    }
+
+    function addMassRow() { state.mass.push({ s: 'STORY', m: 1200000 }); calcMass(); buildReport(); }
+
+    function applyPasteMass() {
+      const lines = document.getElementById('txt-paste-mass').value.trim().split(/\r?\n/);
+      const rows = [];
+      lines.forEach(l => {
+        const c = l.trim().split(/[\t,;]+/);
+        if (c.length >= 2 && !isNaN(parseFloat(c[1]))) rows.push({ s: c[0], m: +c[1] });
+      });
+      if (rows.length) { state.mass = rows; calcMass(); buildReport(); togglePaste('paste-mass'); showToast('✅ تم لصق ' + rows.length + ' طابق'); }
+    }
+
+    /* ===================== 7. DRIFT & DISPLACEMENTS ===================== */
+    function calcDrift() {
+      const dir = document.getElementById('dr-dir').value;
+      const R = parseFloat(document.getElementById('dr-R').value) || 8.5;
+      const T = parseFloat(document.getElementById('dr-T').value) || 2.0;
+      const K = parseFloat(document.getElementById('dr-K').value) || 360;
+      const driftFactor = (T < 0.7) ? 0.025 : 0.020;
+
+      let failDM = 0, failRel = 0, failTot = 0, maxRatioDM = 0;
+      const n = state.drift.length;
+      const cumH = new Array(n).fill(0);
+      let sum = 0;
+      for (let i = n - 1; i >= 0; i--) { sum += (state.drift[i].h || 0); cumH[i] = sum; }
+
+      const uField = (dir === 'X') ? 'ux' : 'uy';
+
+      document.getElementById('drift-tbody').innerHTML = state.drift.map((r, i) => {
+        const u = r[uField] || 0;
+        const uBelow = (i < n - 1) ? (state.drift[i + 1][uField] || 0) : 0;
+        const ds = Math.abs(u - uBelow);
+        const dm = 0.7 * R * ds;
+        const da = driftFactor * r.h;
+        const okDM = dm <= da;
+        if (!okDM) failDM++;
+        if (da > 0 && dm / da > maxRatioDM) maxRatioDM = dm / da;
+
+        const rel = r.h > 0 ? (0.7 * ds) / r.h : 0;
+        const okRel = rel <= (1 / K);
+        if (!okRel) failRel++;
+
+        const uAllow = cumH[i] / K;
+        const okTot = u <= uAllow;
+        if (!okTot) failTot++;
+
+        return '<tr>' +
+          '<td><input class="txt" value="' + escHtml(r.s) + '" onchange="updateCell(\'drift\',' + i + ',\'s\',this.value,true)"></td>' +
+          '<td><input type="number" step="100" value="' + r.h + '" onchange="updateCell(\'drift\',' + i + ',\'h\',this.value)"></td>' +
+          '<td>' + fmt(cumH[i], 0) + '</td>' +
+          '<td><input type="number" step="0.1" value="' + u + '" onchange="updateCell(\'drift\',' + i + ',\'' + uField + '\',this.value)"></td>' +
+          '<td>' + fmt(ds, 2) + '</td>' +
+          '<td style="font-weight:800;color:' + (okDM ? 'var(--ok)' : 'var(--bad)') + '">' + fmt(dm, 2) + '</td>' +
+          '<td>' + fmt(da, 2) + '</td>' +
+          '<td><span class="badge ' + (okDM ? 'b-ok' : 'b-bad') + '">' + (okDM ? 'محقق' : 'فاشل') + '</span></td>' +
+          '<td><span class="badge ' + (okRel ? 'b-ok' : 'b-warn') + '">' + fmt(rel * 1000, 2) + '‰ (' + (okRel ? '✓' : '✕') + ')</span></td>' +
+          '<td><span class="badge ' + (okTot ? 'b-ok' : 'b-warn') + '">' + (okTot ? 'محقق' : 'متجاوز') + '</span></td>' +
+          '<td class="no-print"><button type="button" class="btn btn-sm" onclick="deleteRow(\'drift\',' + i + ')">✕</button></td>' +
+        '</tr>';
+      }).join('');
+
+      const status = failDM > 0 ? 'bad' : ((failRel > 0 || failTot > 0) ? 'warn' : 'ok');
+      document.getElementById('drift-kpis').innerHTML =
+        '<div class="kpi ' + (failDM === 0 ? 'ok' : 'bad') + '"><div class="k-label">نسبة استغلال ΔM/Δa</div><div class="k-val">' + fmt(maxRatioDM * 100, 1) + '%</div><div class="k-sub">الحد = ' + driftFactor + '·H</div></div>' +
+        '<div class="kpi ' + (failDM === 0 ? 'ok' : 'bad') + '"><div class="k-label">تحقيق ΔM ≤ Δa</div><div class="k-val">' + (failDM === 0 ? 'محقق 100%' : failDM + ' فاشل') + '</div><div class="k-sub">البند 4-11</div></div>' +
+        '<div class="kpi ' + (failRel === 0 ? 'ok' : 'warn') + '"><div class="k-label">الإزاحة النسبية ≤ 1/' + K + '</div><div class="k-val">' + (failRel === 0 ? 'محقق' : failRel + ' متجاوز') + '</div><div class="k-sub">حماية الإكساءات</div></div>' +
+        '<div class="kpi ' + (failTot === 0 ? 'ok' : 'warn') + '"><div class="k-label">الانتقال الكلي δ ≤ H/' + K + '</div><div class="k-val">' + (failTot === 0 ? 'محقق' : failTot + ' متجاوز') + '</div><div class="k-sub">شرط الخدمية</div></div>';
+
+      const box = document.getElementById('drift-conclusion');
+      box.className = 'eng-box ' + status;
+      box.innerHTML = status === 'ok'
+        ? '<h4>✅ جميع تحقيقات الإزاحة والانتقال محققة بالاتجاه ' + dir + '</h4>'
+        : '<h4>' + (failDM > 0 ? '❌ فشل في الإزاحة غير المرنة ΔM' : '⚠️ تجاوز في حدود الخدمية (1/' + K + ')') + ' بالاتجاه ' + dir + '</h4><ul><li>ارفع جساءة الجملة بالاتجاه ' + dir + '، وتأكد أن الانتقالات مستخرجة من حالة <b>SEISMIC DRIFT</b> (بدور TB ومعامل وثوقية ρ=1).</li></ul>';
+
+      state.summary.drift = { status, failDM, failRel, failTot, maxRatioDM };
+      setDot('drift', status);
+    }
+
+    function addDriftRow() { state.drift.push({ s: 'STORY', h: 3300, ux: 10, uy: 10 }); calcDrift(); buildReport(); }
+
+    function applyPasteDrift() {
+      const lines = document.getElementById('txt-paste-drift').value.trim().split(/\r?\n/);
+      const rows = [];
+      lines.forEach(l => {
+        const c = l.trim().split(/[\t,;]+/);
+        if (c.length >= 4 && !isNaN(parseFloat(c[1]))) rows.push({ s: c[0], h: +c[1], ux: +c[2], uy: +c[3] });
+      });
+      if (rows.length) { state.drift = rows; calcDrift(); buildReport(); togglePaste('paste-drift'); showToast('✅ تم لصق ' + rows.length + ' طابق'); }
+    }
+
+    /* ===================== 8. P-DELTA ===================== */
+    function calcPd() {
+      let maxTx = 0, maxTy = 0, warnCount = 0, badCount = 0;
+      const n = state.pdelta.length;
+      document.getElementById('pd-tbody').innerHTML = state.pdelta.map((r, i) => {
+        const dx = Math.abs(r.ux - (i < n - 1 ? state.pdelta[i + 1].ux : 0));
+        const dy = Math.abs(r.uy - (i < n - 1 ? state.pdelta[i + 1].uy : 0));
+        const tx = (Math.abs(r.vx) > 0 && r.hs > 0) ? (100 * r.P * dx) / (Math.abs(r.vx) * r.hs) : 0;
+        const ty = (Math.abs(r.vy) > 0 && r.hs > 0) ? (100 * r.P * dy) / (Math.abs(r.vy) * r.hs) : 0;
+        if (tx > maxTx) maxTx = tx;
+        if (ty > maxTy) maxTy = ty;
+        const m = Math.max(tx, ty);
+        let badge = '<span class="badge b-ok">مهمل ≤ 10%</span>';
+        if (m > 25) { badge = '<span class="badge b-bad">غير مستقر &gt;25%</span>'; badCount++; }
+        else if (m > 10) { badge = '<span class="badge b-warn">فعّل P-Delta</span>'; warnCount++; }
+
+        return '<tr>' +
+          '<td><input class="txt" value="' + escHtml(r.s) + '" onchange="updateCell(\'pdelta\',' + i + ',\'s\',this.value,true)"></td>' +
+          '<td><input type="number" step="100" value="' + r.hs + '" onchange="updateCell(\'pdelta\',' + i + ',\'hs\',this.value)"></td>' +
+          '<td><input type="number" step="100" value="' + r.P + '" onchange="updateCell(\'pdelta\',' + i + ',\'P\',this.value)"></td>' +
+          '<td><input type="number" step="10" value="' + r.vx + '" onchange="updateCell(\'pdelta\',' + i + ',\'vx\',this.value)"></td>' +
+          '<td><input type="number" step="0.1" value="' + r.ux + '" onchange="updateCell(\'pdelta\',' + i + ',\'ux\',this.value)"></td>' +
+          '<td>' + fmt(dx, 2) + '</td>' +
+          '<td style="font-weight:800;color:' + (tx > 10 ? 'var(--warn)' : 'var(--ok)') + '">' + fmt(tx, 2) + '%</td>' +
+          '<td><input type="number" step="10" value="' + r.vy + '" onchange="updateCell(\'pdelta\',' + i + ',\'vy\',this.value)"></td>' +
+          '<td><input type="number" step="0.1" value="' + r.uy + '" onchange="updateCell(\'pdelta\',' + i + ',\'uy\',this.value)"></td>' +
+          '<td>' + fmt(dy, 2) + '</td>' +
+          '<td style="font-weight:800;color:' + (ty > 10 ? 'var(--warn)' : 'var(--ok)') + '">' + fmt(ty, 2) + '%</td>' +
+          '<td>' + badge + '</td>' +
+          '<td class="no-print"><button type="button" class="btn btn-sm" onclick="deleteRow(\'pdelta\',' + i + ')">✕</button></td>' +
+        '</tr>';
+      }).join('');
+
+      const status = badCount > 0 ? 'bad' : (warnCount > 0 ? 'warn' : 'ok');
+      document.getElementById('pd-kpis').innerHTML =
+        '<div class="kpi ' + (maxTx <= 10 ? 'ok' : 'warn') + '"><div class="k-label">أقصى θx</div><div class="k-val">' + fmt(maxTx, 2) + '%</div><div class="k-sub">الحد المهمل ≤ 10%</div></div>' +
+        '<div class="kpi ' + (maxTy <= 10 ? 'ok' : 'warn') + '"><div class="k-label">أقصى θy</div><div class="k-val">' + fmt(maxTy, 2) + '%</div><div class="k-sub">الحد المهمل ≤ 10%</div></div>' +
+        '<div class="kpi ' + status + '"><div class="k-label">القرار</div><div class="k-val">' + (badCount > 0 ? 'غير مستقر' : (warnCount > 0 ? 'تفعيل P-Delta' : 'آمن ومهمل')) + '</div><div class="k-sub">البند 4-1-3</div></div>';
+
+      const box = document.getElementById('pd-conclusion');
+      box.className = 'eng-box ' + status;
+      box.innerHTML = status === 'ok'
+        ? '<h4>✅ تأثيرات P-Delta مهملة (θ ≤ 10% في جميع الطوابق)</h4>'
+        : '<h4>' + (badCount > 0 ? '❌ خطر عدم استقرار إنشائي (θ > 25%)' : '⚠️ يجب تفعيل P-Delta في ETABS (1.2DL + 0.5LL)') + '</h4>';
+
+      state.summary.pdelta = { status, maxTx, maxTy, warnCount, badCount };
+      setDot('pdelta', status);
+    }
+
+    function addPdRow() { state.pdelta.push({ s: 'STORY', hs: 3300, P: 50000, vx: 3000, ux: 50, vy: 3000, uy: 50 }); calcPd(); buildReport(); }
+
+    function applyPastePd() {
+      const lines = document.getElementById('txt-paste-pd').value.trim().split(/\r?\n/);
+      const rows = [];
+      lines.forEach(l => {
+        const c = l.trim().split(/[\t,;]+/);
+        if (c.length >= 7 && !isNaN(parseFloat(c[1]))) {
+          rows.push({ s: c[0], hs: +c[1], P: +c[2], vx: +c[3], ux: +c[4], vy: +c[5], uy: +c[6] });
+        }
+      });
+      if (rows.length) { state.pdelta = rows; calcPd(); buildReport(); togglePaste('paste-pd'); showToast('✅ تم لصق ' + rows.length + ' طابق'); }
+    }
+
+    /* ===================== 9. EXECUTIVE REPORT ===================== */
+    function buildReport() {
+      const s = state.summary;
+      const pName = document.getElementById('p-name').value;
+      const pEng = document.getElementById('p-eng').value;
+      const floors = document.getElementById('p-floors').value;
+      const bases = document.getElementById('p-basements').value;
+      const today = new Date().toLocaleDateString('ar-SY');
+
+      document.getElementById('print-meta-line').textContent = 'المشروع: ' + pName + ' | المهندس: ' + pEng + ' | التاريخ: ' + today;
+
+      const reasonsDynamic = [];
+      if (s.base && s.base.mustDynamic) reasonsDynamic.push('الارتفاع يتجاوز 73m أو التربة من الصنف SF (البند 3-9-4).');
+      if (s.ecc && s.ecc.badCount > 0) reasonsDynamic.push('تجاوز اللامركزية المتأصلة حد 20% (البند 4-1-2).');
+      if (s.torsion && s.torsion.globalIrreg > 0) reasonsDynamic.push('وجود عدم انتظام أفقي على الفتل (Δmax/Δavg = ' + fmt(s.torsion.globalMax, 2) + ' > 1.2).');
+      if (s.soft && s.soft.softCount > 0) reasonsDynamic.push('وجود طابق لين — عدم انتظام شاقولي في القساوة (الجدول 3-4).');
+      if (s.mass && s.mass.badCount > 0) reasonsDynamic.push('وجود عدم انتظام شاقولي في الكتل > 150% (الجدول 3-4).');
+      if (s.modal && s.modal.torsionBad) reasonsDynamic.push('سيطرة النمط الفتلي RZ في النمط الأول أو الثاني.');
+
+      const mustDynamic = reasonsDynamic.length > 0;
+      const badgeHtml = st => st === 'ok' ? '<span class="badge b-ok">✅ محقق</span>' : (st === 'warn' ? '<span class="badge b-warn">⚠️ يتطلب إجراء</span>' : '<span class="badge b-bad">❌ غير محقق</span>');
+
+      const rows = [
+        ['1. أنماط الاهتزاز والمشاركة الكتلية', s.modal ? s.modal.status : 'warn', 'الأنماط: ' + (s.modal ? s.modal.m1 + '/' + s.modal.m2 + '/' + s.modal.m3 : '—') + ' | SumUX=' + fmt(s.modal ? s.modal.suxPct : 0, 1) + '%, SumUY=' + fmt(s.modal ? s.modal.suyPct : 0, 1) + '%'],
+        ['2. القص القاعدي وطيف الاستجابة', s.base ? s.base.status : 'warn', (s.base && s.base.text) ? s.base.text : '—'],
+        ['3. اللامركزية المتأصلة (CM / CR)', s.ecc ? s.ecc.status : 'warn', 'ex=' + fmt(s.ecc ? s.ecc.maxEx : 0, 2) + '% | ey=' + fmt(s.ecc ? s.ecc.maxEy : 0, 2) + '%'],
+        ['4. عدم الانتظام على الفتل (اللي)', s.torsion ? s.torsion.status : 'warn', 'أقصى Δmax/Δavg = ' + fmt(s.torsion ? s.torsion.globalMax : 0, 3) + ' (طوابق غير منتظمة: ' + (s.torsion ? s.torsion.globalIrreg : 0) + ')'],
+        ['5. عدم الانتظام في القساوة (طابق لين)', s.soft ? s.soft.status : 'warn', (s.soft && s.soft.softCount > 0) ? ('يوجد ' + s.soft.softCount + ' طابق لين') : 'منتظم (لا يوجد طابق لين)'],
+        ['6. عدم الانتظام في كتل الطوابق', s.mass ? s.mass.status : 'warn', 'أقصى نسبة كتل = ' + fmt(s.mass ? s.mass.maxRatio : 0, 2)],
+        ['7. الإزاحات الطابقية والانتقالات', s.drift ? s.drift.status : 'warn', 'استغلال ΔM/Δa = ' + fmt((s.drift ? s.drift.maxRatioDM : 0) * 100, 1) + '% (فاشل: ' + (s.drift ? s.drift.failDM : 0) + ')'],
+        ['8. تأثيرات P-Delta', s.pdelta ? s.pdelta.status : 'warn', 'θx=' + fmt(s.pdelta ? s.pdelta.maxTx : 0, 2) + '% | θy=' + fmt(s.pdelta ? s.pdelta.maxTy : 0, 2) + '%']
+      ];
+
+      const hasBad = rows.some(r => r[1] === 'bad');
+      const hasWarn = rows.some(r => r[1] === 'warn');
+      const ob = document.getElementById('overall-badge');
+      ob.className = 'badge ' + (hasBad ? 'b-bad' : (hasWarn ? 'b-warn' : 'b-ok'));
+      ob.textContent = hasBad ? 'يحتاج معالجة' : (hasWarn ? 'ديناميكي مطلوب' : 'محقق بالكامل');
+
+      document.getElementById('report-body').innerHTML =
+        '<div style="border:2px solid var(--brand);border-radius:14px;padding:16px;margin-bottom:16px;background:var(--surface-soft);">' +
+          '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
+            '<div>' +
+              '<h3 style="font-size:15.5px;color:var(--brand);">مذكرة التحقيقات والمعايرات الزلزالية — الملحق رقم (2) للكود العربي السوري</h3>' +
+              '<p style="font-size:13px;margin-top:4px;"><b>المشروع:</b> ' + escHtml(pName) + ' (' + floors + ' طابق + ' + bases + ' قبو) &nbsp;|&nbsp; <b>المهندس:</b> ' + escHtml(pEng) + '</p>' +
+            '</div>' +
+            '<div style="font-size:12px;color:var(--muted);text-align:left;">' +
+              '<div>التاريخ: ' + today + '</div>' +
+              '<div>مكتب نورس كرديش للأعمال والاستشارات الهندسية</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="eng-box ' + (mustDynamic ? 'warn' : 'ok') + '" style="margin-bottom:16px;">' +
+          '<h4>🎯 القرار الهندسي الختامي (البند 3-9-4 من الملحق رقم 2):</h4>' +
+          (mustDynamic
+            ? '<p><b>يجب الانتقال إلى التحليل الديناميكي (Response Spectrum) ومعايرة القص القاعدي بنسبة 100%</b> للأسباب التالية:</p><ul>' + reasonsDynamic.map(r => '<li>' + r + '</li>').join('') + '</ul>'
+            : '<p><b>المنشأ منتظم هندسياً ومحقق لجميع المعايرات الزلزالية</b> — التحليل الستاتيكي المكافئ كافٍ ومعتمد وفق الكود العربي السوري.</p>') +
+        '</div>' +
+        '<div class="table-wrap"><table>' +
+          '<thead><tr><th>المعايرة / التحقيق الزلزالي</th><th>الحالة</th><th>النتيجة المختصرة</th></tr></thead>' +
+          '<tbody>' + rows.map(r => '<tr><td style="text-align:right;font-weight:700;">' + r[0] + '</td><td>' + badgeHtml(r[1]) + '</td><td style="text-align:right;">' + r[2] + '</td></tr>').join('') + '</tbody>' +
+        '</table></div>';
+    }
+
+    function calcAll() {
+      try {
+        calcModal(); calcBase(); calcEcc(); calcTorsion(); calcSoft(); calcMass(); calcDrift(); calcPd(); buildReport();
+      } catch (e) {
+        showToast('تنبيه حسابي: ' + e.message);
+      }
+    }
+
+    /* ===================== PRINT & EXCEL EXPORT ===================== */
+    function printSingleSection(viewId) {
+      buildReport();
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('print-target'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('print-target');
+      document.body.classList.remove('print-full');
+      document.body.classList.add('print-single');
+      setTimeout(() => {
+        window.print();
+        document.body.classList.remove('print-single');
+      }, 150);
+    }
+
+    function printFullReport() {
+      buildReport();
+      openView('report');
+      document.body.classList.remove('print-single');
+      document.body.classList.add('print-full');
+      setTimeout(() => {
+        window.print();
+        document.body.classList.remove('print-full');
+      }, 200);
+    }
+
+    function exportExcelCSV() {
+      buildReport();
+      const s = state.summary;
+      const bom = '\uFEFF';
+      const rows = [
+        ['المشروع', document.getElementById('p-name').value],
+        ['المهندس', document.getElementById('p-eng').value],
+        [],
+        ['المعايرة', 'الحالة', 'النتيجة'],
+        ['1. أنماط الاهتزاز', s.modal ? s.modal.status : '', (s.modal ? s.modal.m1 + '/' + s.modal.m2 + '/' + s.modal.m3 : '') + ' | SumUX=' + fmt(s.modal ? s.modal.suxPct : 0, 1) + '% | SumUY=' + fmt(s.modal ? s.modal.suyPct : 0, 1) + '%'],
+        ['2. القص القاعدي', s.base ? s.base.status : '', s.base ? s.base.text : ''],
+        ['3. اللامركزية المتأصلة', s.ecc ? s.ecc.status : '', 'maxEx=' + fmt(s.ecc ? s.ecc.maxEx : 0, 2) + '% | maxEy=' + fmt(s.ecc ? s.ecc.maxEy : 0, 2) + '%'],
+        ['4. عدم الانتظام على الفتل', s.torsion ? s.torsion.status : '', 'Max=' + fmt(s.torsion ? s.torsion.globalMax : 0, 3)],
+        ['5. الطابق اللين', s.soft ? s.soft.status : '', 'Soft=' + (s.soft ? s.soft.softCount : 0)],
+        ['6. كتل الطوابق', s.mass ? s.mass.status : '', 'Max=' + fmt(s.mass ? s.mass.maxRatio : 0, 3)],
+        ['7. الإزاحات والانتقالات', s.drift ? s.drift.status : '', 'dM/da=' + fmt((s.drift ? s.drift.maxRatioDM : 0) * 100, 1) + '%'],
+        ['8. P-Delta', s.pdelta ? s.pdelta.status : '', 'θx=' + fmt(s.pdelta ? s.pdelta.maxTx : 0, 2) + '% | θy=' + fmt(s.pdelta ? s.pdelta.maxTy : 0, 2) + '%']
+      ];
+      const csv = bom + rows.map(r => r.map(c => '"' + String(c || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'seismic-calibrations-syrian-code.csv';
+      a.click();
+      showToast('📊 تم تصدير ملف Excel بنجاح');
+    }
+
+    /* ===================== LOAD REAL 17-STORY EXAMPLE ===================== */
+    function loadRealExample(notify) {
+      document.getElementById('p-name').value = 'برج سكني وتجاري 17 طابق (بيانات مشروع حقيقي)';
+      document.getElementById('p-floors').value = 16;
+      document.getElementById('p-basements').value = 1;
+      document.getElementById('b-occ').value = '1.00';
+      document.getElementById('b-zone').value = '3';
+      document.getElementById('b-soil').value = 'SC';
+      document.getElementById('b-same-sys').value = 'same';
+      toggleYSystem();
+      document.getElementById('b-sys-x').value = '8.5|0.0488';
+      document.getElementById('b-hn').value = 56.4;
+      document.getElementById('b-wdl').value = 203137.53;
+      document.getElementById('b-wll').value = 0;
+      applySyrianTables();
+
+      state.modal = [
+        { T: 2.734, ux: 0.68, uy: 0.01, sux: 0.68, suy: 0.01, rz: 0.04, srz: 0.04 },
+        { T: 2.636, ux: 0.01, uy: 0.71, sux: 0.69, suy: 0.72, rz: 0.02, srz: 0.06 },
+        { T: 2.110, ux: 0.03, uy: 0.02, sux: 0.72, suy: 0.74, rz: 0.69, srz: 0.75 },
+        { T: 0.840, ux: 0.15, uy: 0.01, sux: 0.87, suy: 0.75, rz: 0.03, srz: 0.78 },
+        { T: 0.790, ux: 0.01, uy: 0.14, sux: 0.88, suy: 0.89, rz: 0.02, srz: 0.80 },
+        { T: 0.420, ux: 0.06, uy: 0.05, sux: 0.94, suy: 0.94, rz: 0.12, srz: 0.92 }
+      ];
+
+      state.ecc = [
+        { s: 'D1',  xcm: 13.33, ycm: 12.97, xcr: 13.45, ycr: 10.77, dx: 27, dy: 27 },
+        { s: 'D5',  xcm: 13.41, ycm: 13.24, xcr: 13.69, ycr: 9.21,  dx: 27, dy: 27 },
+        { s: 'D9',  xcm: 13.42, ycm: 13.25, xcr: 13.78, ycr: 8.94,  dx: 27, dy: 27 },
+        { s: 'D13', xcm: 13.42, ycm: 13.25, xcr: 13.79, ycr: 8.91,  dx: 27, dy: 27 },
+        { s: 'D17', xcm: 13.42, ycm: 13.25, xcr: 13.80, ycr: 8.94,  dx: 27, dy: 27 }
+      ];
+
+      state.torsion.EXA = [
+        { s: 'STORY 13', dmax: 7.696,  davg: 6.877, umax: 147.199, uavg: 110.640, D: 27 },
+        { s: 'STORY 10', dmax: 8.855,  davg: 7.346, umax: 122.875, uavg: 89.493,  D: 27 },
+        { s: 'STORY 7',  dmax: 9.756,  davg: 7.577, umax: 95.308,  uavg: 67.138,  D: 27 },
+        { s: 'STORY 4',  dmax: 9.978,  davg: 7.267, umax: 65.618,  uavg: 44.564,  D: 27 },
+        { s: 'STORY 1',  dmax: 11.643, davg: 7.791, umax: 36.261,  uavg: 23.691,  D: 27 },
+        { s: 'BASEMENT', dmax: 1.825,  davg: 1.126, umax: 1.825,   uavg: 1.126,   D: 27 }
+      ];
+      state.torsion.EXB = [
+        { s: 'STORY 13', dmax: 7.546,  davg: 6.837, umax: 140.882, uavg: 109.030, D: 27 },
+        { s: 'STORY 8',  dmax: 8.896,  davg: 7.386, umax: 108.532, uavg: 80.749,  D: 27 },
+        { s: 'STORY 1',  dmax: 10.996, davg: 7.621, umax: 34.112,  uavg: 23.154,  D: 27 }
+      ];
+      state.torsion.EYA = [
+        { s: 'STORY 13', dmax: 9.036, davg: 9.033, umax: 133.523, uavg: 133.471, D: 27 },
+        { s: 'STORY 7',  dmax: 9.427, davg: 9.401, umax: 77.675,  uavg: 77.660,  D: 27 },
+        { s: 'STORY 1',  dmax: 8.829, davg: 8.677, umax: 25.417,  uavg: 25.355,  D: 27 }
+      ];
+      state.torsion.EYB = [
+        { s: 'STORY 13', dmax: 9.152, davg: 9.038, umax: 138.238, uavg: 133.585, D: 27 },
+        { s: 'STORY 1',  dmax: 9.318, davg: 8.690, umax: 27.056,  uavg: 25.381,  D: 27 }
+      ];
+
+      state.soft = [
+        { s: 'STORY 5',  kx: 185000, ky: 192000 },
+        { s: 'STORY 4',  kx: 210000, ky: 215000 },
+        { s: 'STORY 3',  kx: 235000, ky: 240000 },
+        { s: 'STORY 2',  kx: 260000, ky: 265000 },
+        { s: 'STORY 1',  kx: 245000, ky: 250000 },
+        { s: 'CENTER 1', kx: 310000, ky: 320000 }
+      ];
+
+      state.mass = [
+        { s: 'STORY 5',  m: 1150000 },
+        { s: 'STORY 4',  m: 1180000 },
+        { s: 'STORY 3',  m: 1180000 },
+        { s: 'STORY 2',  m: 1180000 },
+        { s: 'STORY 1',  m: 1290000 },
+        { s: 'CENTER 1', m: 1420000 }
+      ];
+
+      state.drift = [
+        { s: 'STORY 13', h: 3300, ux: 109.25, uy: 133.47 },
+        { s: 'STORY 10', h: 9900, ux: 88.17,  uy: 105.95 },
+        { s: 'STORY 7',  h: 9900, ux: 66.03,  uy: 77.66  },
+        { s: 'STORY 4',  h: 9900, ux: 43.74,  uy: 49.96  },
+        { s: 'STORY 1',  h: 4200, ux: 23.20,  uy: 25.36  },
+        { s: 'CENTER 3', h: 4200, ux: 15.49,  uy: 16.68  },
+        { s: 'CENTER 2', h: 4200, ux: 9.33,   uy: 9.72   },
+        { s: 'CENTER 1', h: 4200, ux: 4.42,   uy: 4.38   },
+        { s: 'BASEMENT', h: 3000, ux: 1.09,   uy: 0.97   }
+      ];
+
+      state.pdelta = [
+        { s: 'STORY 13', hs: 3300, P: 14005.7,  vx: 1397.1, ux: 109.25, vy: 1350.0, uy: 133.47 },
+        { s: 'STORY 10', hs: 3300, P: 58836.5,  vx: 3309.2, ux: 88.17,  vy: 3200.0, uy: 105.95 },
+        { s: 'STORY 7',  hs: 3300, P: 103667.2, vx: 4862.7, ux: 66.03,  vy: 4700.0, uy: 77.66  },
+        { s: 'STORY 4',  hs: 3300, P: 148498.0, vx: 6057.7, ux: 43.74,  vy: 5900.0, uy: 49.96  },
+        { s: 'STORY 1',  hs: 4200, P: 194082.1, vx: 6900.6, ux: 23.20,  vy: 6750.0, uy: 25.36  },
+        { s: 'CENTER 3', hs: 4200, P: 210256.0, vx: 7107.9, ux: 15.49,  vy: 6980.0, uy: 16.68  },
+        { s: 'CENTER 2', hs: 4200, P: 225520.5, vx: 7232.8, ux: 9.33,   vy: 7120.0, uy: 9.72   },
+        { s: 'CENTER 1', hs: 4200, P: 240785.0, vx: 7309.6, ux: 4.42,   vy: 7210.0, uy: 4.38   },
+        { s: 'BASEMENT', hs: 3000, P: 255362.2, vx: 7340.4, ux: 1.09,   vy: 7250.0, uy: 0.97   }
+      ];
+
+      calcAll();
+      if (notify) showToast('✅ تم تحميل بيانات مشروع البرج الحقيقي (17 طابق)');
+    }
+
+    window.addEventListener('resize', drawCharts);
+    window.onload = function () {
+      loadRealExample(false);
+    };
+  </script>
+</body>
+</html>
