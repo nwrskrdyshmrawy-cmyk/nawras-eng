@@ -2074,9 +2074,10 @@
             </div>
             <div class="tc-go" style="color:var(--muted);">جاهز للإضافة في المرحلة القادمة</div>
           </div>
-       } else if (secId === 'seismic') {
-  grid.innerHTML = SEISMIC_COMING_SOON.map(c => c.url ? `
-    <div class="tool-card" onclick="openExternalTool('${c.url}', '${c.title.replace(/'/g, "\\'")}', 'seismic')">
+   `).join('');
+} else if (secId === 'seismic') {
+  grid.innerHTML = SEISMIC_COMING_SOON.map((c, i) => c.url ? `
+    <div class="tool-card" onclick="openExternalTool(${i})">
       <div>
         <div class="tc-top">
           <span class="tc-title">${c.title}</span>
@@ -2144,17 +2145,19 @@
       showView('view-tool');
       iframe.srcdoc = TOOL_HTML[toolId].replaceAll('__NAWRAS_LOGO__', LOGO_URI);
     }
-function openExternalTool(url, title, section) {
+function openExternalTool(idx) {
+  const item = SEISMIC_COMING_SOON[idx];
+  if (!item || !item.url) return;
   activeToolId = null;
   isPdfReaderOpenInTool = false;
   updateBackButtonUI();
-  pushNavState({ view: 'tool', url });
+  pushNavState({ view: 'tool', url: item.url });
   setToolActionButtons(false);
-  document.getElementById('tb-title').textContent = title;
-  setActiveNav(section);
+  document.getElementById('tb-title').textContent = item.title;
+  setActiveNav('seismic');
   showView('view-tool');
   iframe.removeAttribute('srcdoc');
-  iframe.src = url;
+  iframe.src = item.url;
 }
     function injectMobileFitIntoIframe() {
       try {
