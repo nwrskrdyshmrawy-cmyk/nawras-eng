@@ -1180,11 +1180,12 @@
 
     
     const SEISMIC_COMING_SOON = [
-      {
-        title: '1) المعايرات الزلزالية — الملحق الثاني في الكود السوري (الموافق لـ UBC 97)',
-        badge: 'UBC 97 • قريباً',
-        desc: 'التحقق من الدور الأساسي، عامل التعديل، نسبة القص الديناميكي إلى الاستاتيكي، والانتقالات الطابقية وفق الكود السوري (UBC 97).'
-      },
+     {
+    title: '(1) المعايرات الزلزالية – الملحق الثاني في الكود السوري الموافق لـ (UBC 97)',
+    badge: 'جاهز • UBC 97',
+    desc: 'منظومة المعايرات الثمانية (أنماط الاهتزاز، القص القاعدي وطيف الاستجابة، CM/CR، الفتل، الطابق اللين، الكتل، الإزاحات، وP-Delta) مع المذكرة الشاملة.',
+    url: 'tools/seismic-calibrations.html'
+  },
       {
         title: '2) المعايرات الزلزالية — الملحق الثاني في الكود السوري (الطريقة المطوّرة)',
         badge: 'الطريقة المطوّرة • قريباً',
@@ -2073,20 +2074,30 @@
             </div>
             <div class="tc-go" style="color:var(--muted);">جاهز للإضافة في المرحلة القادمة</div>
           </div>
-        `).join('');
-      } else if (secId === 'seismic') {
-        grid.innerHTML = SEISMIC_COMING_SOON.map(c => `
-          <div class="tool-card soon">
-            <div>
-              <div class="tc-top">
-                <span class="tc-title">${c.title}</span>
-                <span class="tc-badge">${c.badge}</span>
-              </div>
-              <div class="tc-sub" style="margin-top:8px;">${c.desc}</div>
-            </div>
-            <div class="tc-go" style="color:var(--muted);">هيكلية جاهزة — سيتم برمجة الأداة في المرحلة القادمة</div>
-          </div>
-        `).join('');
+       } else if (secId === 'seismic') {
+  grid.innerHTML = SEISMIC_COMING_SOON.map(c => c.url ? `
+    <div class="tool-card" onclick="openExternalTool('${c.url}', '${c.title.replace(/'/g, "\\'")}', 'seismic')">
+      <div>
+        <div class="tc-top">
+          <span class="tc-title">${c.title}</span>
+          <span class="tc-badge" style="background:#dcfce7;color:#15803d;">${c.badge}</span>
+        </div>
+        <div class="tc-sub" style="margin-top:8px;">${c.desc}</div>
+      </div>
+      <div class="tc-go">فتح الأداة ←</div>
+    </div>
+  ` : `
+    <div class="tool-card soon">
+      <div>
+        <div class="tc-top">
+          <span class="tc-title">${c.title}</span>
+          <span class="tc-badge">${c.badge}</span>
+        </div>
+        <div class="tc-sub" style="margin-top:8px;">${c.desc}</div>
+      </div>
+      <div class="tc-go" style="color:var(--muted);">هيكلية جاهزة – سيتم برمجة الأداة في المرحلة القادمة</div>
+    </div>
+  `).join('');
       } else if (secId === 'ai_helper') {
         grid.style.display = 'block';
         grid.innerHTML = `
@@ -2133,7 +2144,18 @@
       showView('view-tool');
       iframe.srcdoc = TOOL_HTML[toolId].replaceAll('__NAWRAS_LOGO__', LOGO_URI);
     }
-
+function openExternalTool(url, title, section) {
+  activeToolId = null;
+  isPdfReaderOpenInTool = false;
+  updateBackButtonUI();
+  pushNavState({ view: 'tool', url });
+  setToolActionButtons(false);
+  document.getElementById('tb-title').textContent = title;
+  setActiveNav(section);
+  showView('view-tool');
+  iframe.removeAttribute('srcdoc');
+  iframe.src = url;
+}
     function injectMobileFitIntoIframe() {
       try {
         const doc = iframe.contentDocument;
