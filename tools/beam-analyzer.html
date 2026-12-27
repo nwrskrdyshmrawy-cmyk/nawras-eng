@@ -1,1 +1,2301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محلّل الجوائز المستمرة — منصة المهندس نورس كرديش معراوي</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-solid: #ffffff;
+      --surface-soft: #f8fafc;
+      --brand: #0f5c52;
+      --brand-dark: #0a423b;
+      --brand-darker: #062924;
+      --brand-soft: rgba(15, 92, 82, 0.10);
+      --brand-glow: rgba(15, 92, 82, 0.25);
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: rgba(148, 163, 184, 0.28);
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #dc2626;
+      --bad-bg: #fee2e2;
+      --c-n: #7c3aed;
+      --c-v: #0284c7;
+      --c-m: #e11d48;
+      --c-d: #059669;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
 
+    body.dark {
+      --bg: #070d16;
+      --surface: rgba(17, 27, 42, 0.90);
+      --surface-solid: #111b2a;
+      --surface-soft: #0c1522;
+      --brand-soft: rgba(255, 255, 255, 0.10);
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --ok: #4ade80;
+      --ok-bg: rgba(21, 128, 61, 0.22);
+      --warn: #fbbf24;
+      --warn-bg: rgba(180, 83, 9, 0.25);
+      --bad: #f87171;
+      --bad-bg: rgba(185, 28, 28, 0.25);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    body.embedded-in-app .standalone-only { display: none !important; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(650px circle at 12% 8%, var(--brand-soft), transparent 62%),
+        radial-gradient(560px circle at 88% 92%, var(--brand-soft), transparent 62%);
+    }
+
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 16px 36px;
+    }
+
+    /* ============ HERO HEADER ============ */
+    .hero-bar {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-darker) 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 36px var(--brand-glow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(380px circle at 8% 20%, rgba(255,255,255,0.16), transparent 65%);
+    }
+    .hero-bar > * { position: relative; z-index: 1; }
+    .hero-title h1 { font-size: clamp(18px, 2.3vw, 23px); font-weight: 900; line-height: 1.3; }
+    .hero-title p { font-size: 12.5px; color: rgba(241, 245, 249, 0.88); margin-top: 3px; }
+
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* ============ BUTTONS ============ */
+    .btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--brand); box-shadow: 0 5px 14px rgba(15, 23, 42, 0.09); }
+    .btn:active { transform: translateY(0); }
+    .btn-brand { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+    .btn-brand:hover { filter: brightness(1.08); color: #ffffff; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.15); color: #ffffff; border-color: rgba(255, 255, 255, 0.28); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.26); color: #ffffff; border-color: #ffffff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-danger { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+    .btn-danger:hover { border-color: var(--bad); }
+
+    /* ============ PRESET CHIPS ============ */
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+    .presets-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-left: 4px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .chip:hover, .chip.active {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+
+    /* ============ MAIN LAYOUT ============ */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ============ CARDS & INPUT TABS ============ */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title h2 { font-size: 15px; font-weight: 800; color: var(--brand); }
+    body.dark .card-title h2 { color: #f8fafc; }
+
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 9px 6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--brand-glow);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .field-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .field-row.three { grid-template-columns: repeat(3, 1fr); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    .item-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      transition: border-color 0.16s ease;
+    }
+    .item-box:hover { border-color: var(--brand); }
+    .item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .node-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      margin-left: 6px;
+    }
+
+    .hint-box {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--brand-soft);
+      border-right: 3px solid var(--brand);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .toggle-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .toggle-check input { width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; }
+
+    /* ============ ERROR / ALERT BANNER ============ */
+    .status-banner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border-right: 4px solid var(--bad);
+      background: var(--bad-bg);
+      color: var(--bad);
+    }
+    .status-banner.show { display: block; }
+
+    /* ============ KPI SUMMARY STRIP ============ */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      border-top: 3px solid var(--brand);
+    }
+    .kpi .k-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .kpi .k-val { font-size: 17px; font-weight: 900; margin-top: 2px; direction: ltr; text-align: right; }
+    .kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ============ DIAGRAMS STAGE & PROBE BAR ============ */
+    .probe-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand-darker) 100%);
+      color: #ffffff;
+      border-radius: 13px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 22px var(--brand-glow);
+      font-size: 12.5px;
+    }
+    .probe-vals {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      direction: ltr;
+    }
+    .probe-pill {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .diagram-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .canvas-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+    .diag-box {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .diag-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      padding: 0 4px;
+    }
+    .diag-tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .diag-box canvas {
+      width: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* ============ TABLES ============ */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    th { background: var(--brand); color: #ffffff; font-weight: 700; }
+    tr:nth-child(even) td { background: rgba(148, 163, 184, 0.05); }
+    .eq-check {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-size: 12.2px;
+      font-weight: 800;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+    }
+
+    /* ============ TOAST ============ */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--brand-darker);
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .app-wrap { padding: 10px 10px 28px; }
+      .hero-bar { padding: 14px 14px; }
+      .field-row.three { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ============ ULTRA-PREMIUM UI & ANIMATION UPGRADE (V6.0) ============ */
+    @keyframes beamAmbientPulse {
+      0%, 100% { opacity: 0.86; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+    @keyframes beamSheenSweep {
+      0% { transform: translateX(145%) skewX(-24deg); }
+      100% { transform: translateX(-185%) skewX(-24deg); }
+    }
+    @keyframes beamCardPop {
+      0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes beamFloatGlow {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-18px, 12px); }
+    }
+
+    /* Architectural Blueprint Grid + Breathing Glow */
+    .ambient-bg {
+      background:
+        radial-gradient(720px circle at 10% 8%, var(--brand-soft), transparent 58%),
+        radial-gradient(640px circle at 90% 90%, var(--brand-soft), transparent 58%),
+        linear-gradient(rgba(148, 163, 184, 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.065) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      animation: beamAmbientPulse 11s ease-in-out infinite;
+    }
+
+    /* Custom Sleek Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.36); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--brand); }
+
+    /* Elevated Glassmorphic Hero Header */
+    .hero-bar {
+      border-radius: 24px;
+      padding: 22px 26px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 48px var(--brand-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      animation: beamCardPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hero-bar::before {
+      content: '';
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      top: -90px;
+      left: -40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      filter: blur(28px);
+      pointer-events: none;
+      animation: beamFloatGlow 8s ease-in-out infinite;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      margin-bottom: 6px;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Tactile Glossy Buttons & Chips with Sheen Sweep */
+    .btn, .chip {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease, background 0.2s ease, filter 0.2s ease;
+    }
+    .btn {
+      border-radius: 12px;
+      padding: 8px 15px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .btn::after, .chip::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 44%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      transform: translateX(145%) skewX(-24deg);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .btn:hover::after, .chip:hover::after {
+      opacity: 1;
+      animation: beamSheenSweep 0.7s ease forwards;
+    }
+    .btn:hover {
+      transform: translateY(-2.5px);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+    }
+    .btn:active, .chip:active {
+      transform: translateY(0) scale(0.97);
+      transition-duration: 0.08s;
+    }
+    .btn-brand {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      border-color: transparent;
+      box-shadow: 0 6px 18px var(--brand-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .btn-brand:hover {
+      box-shadow: 0 12px 26px var(--brand-glow);
+      filter: brightness(1.07);
+    }
+    .btn-ghost {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255, 255, 255, 0.72);
+    }
+
+    .presets-bar {
+      border-radius: 18px;
+      padding: 12px 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      animation: beamCardPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+    }
+    .chip {
+      padding: 7px 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px var(--brand-glow);
+    }
+    .chip.active {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      border-color: transparent;
+      box-shadow: 0 6px 16px var(--brand-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    /* Frosted Cards, Animated Tabs & Interactive Boxes */
+    .card {
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      animation: beamCardPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    body.dark .card, body.dark .presets-bar {
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .tabs-nav {
+      border-radius: 14px;
+      padding: 5px;
+      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.05);
+    }
+    .tab-btn {
+      border-radius: 10px;
+      padding: 10px 8px;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-btn:hover:not(.active) {
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      box-shadow: 0 6px 16px var(--brand-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .item-box {
+      border-radius: 14px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
+    }
+    .item-box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+    }
+
+    /* Animated KPI Cards with Hover Lift */
+    .kpi {
+      border-radius: 16px;
+      padding: 13px 15px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.22s ease;
+      animation: beamCardPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .kpi:nth-child(2) { animation-delay: 0.05s; }
+    .kpi:nth-child(3) { animation-delay: 0.10s; }
+    .kpi:nth-child(4) { animation-delay: 0.15s; }
+    .kpi:nth-child(5) { animation-delay: 0.20s; }
+    .kpi:hover {
+      transform: translateY(-5px) scale(1.015);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Elevated Sticky Probe Bar */
+    .probe-bar {
+      border-radius: 16px;
+      padding: 11px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 28px var(--brand-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .probe-pill {
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    /* Diagram Panels with Subtle Hover Glow */
+    .diag-box {
+      border-radius: 16px;
+      padding: 10px 12px 8px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+    }
+    .diag-box:hover {
+      border-color: var(--brand);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09);
+    }
+
+    /* Sleek Tables */
+    .table-wrap {
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    th {
+      background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
+      padding: 10px 10px;
+    }
+    tbody tr { transition: background 0.16s ease; }
+    tbody tr:hover td { background: var(--brand-soft); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-bg, .hero-bar, .hero-bar::before, .presets-bar, .card, .kpi {
+        animation: none !important;
+      }
+    }
+
+    @media print {
+      .no-print, .presets-bar, .probe-bar, .diagram-controls, .tabs-nav { display: none !important; }
+      .layout-grid { display: block; }
+      .inputs-col { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .card, .diag-box { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div id="toast"></div>
+
+  <div class="app-wrap">
+    <!-- ==================== HERO HEADER ==================== -->
+    <header class="hero-bar">
+      <div class="hero-title">
+        <div class="hero-badge">⚡ محرك الصلابة المباشرة (DSM) &bull; دقة مطابقة لـ SAP2000 &amp; ETABS</div>
+        <h1>📐 محلّل الجوائز المستمرة — مخططات M, V, N, δ وهبوط المساند</h1>
+        <p>تحليل شامل للجوائز المستمرة والأظفار والمفاصل الداخلية (Gerber) والقوى المائلة، مع حساب تأثير هبوط أو ارتفاع المساند (Δy)</p>
+      </div>
+      <div class="hero-actions no-print">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-sign-mode" onclick="toggleSignMode()">🔄 النظام السوري (M+ للأسفل)</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ طباعة PDF</button>
+        <button type="button" class="btn btn-ghost btn-sm standalone-only" onclick="toggleDark()">🌙</button>
+      </div>
+    </header>
+
+    <!-- ==================== PRESET EXAMPLES ==================== -->
+    <div class="presets-bar no-print">
+      <span class="presets-label">⚡ أمثلة جاهزة للتجربة:</span>
+      <button type="button" class="chip active" onclick="loadPreset('continuous', this)">جائز مستمر 3 فتحات + ظفر</button>
+      <button type="button" class="chip" onclick="loadPreset('settlement', this)">جائز مستمر مع هبوط مسند (15− مم)</button>
+      <button type="button" class="chip" onclick="loadPreset('inclined', this)">جائز بسيط + حمل مائل ومثلثي</button>
+      <button type="button" class="chip" onclick="loadPreset('gerber', this)">جائز مفصلي (Gerber)</button>
+      <button type="button" class="chip" onclick="loadPreset('cantilever', this)">ظفر موثوق + عزم مركّز</button>
+    </div>
+
+    <div id="error-banner" class="status-banner"></div>
+
+    <!-- ==================== MAIN 2-COLUMN WORKSPACE ==================== -->
+    <div class="layout-grid">
+      <!-- ==================== LEFT COLUMN: INPUTS ==================== -->
+      <aside class="inputs-col no-print">
+        <div class="card">
+          <div class="tabs-nav">
+            <button type="button" class="tab-btn active" onclick="switchTab('spans', this)">1. الفتحات و EI</button>
+            <button type="button" class="tab-btn" onclick="switchTab('supports', this)">2. المساند والهبوط</button>
+            <button type="button" class="tab-btn" onclick="switchTab('loads', this)">3. الأحمال</button>
+          </div>
+
+          <!-- TAB 1: SPANS & SECTION -->
+          <div id="pane-spans" class="tab-pane active">
+            <div class="card-title">
+              <h2>📏 هندسة الفتحات المستمرة</h2>
+              <button type="button" class="btn btn-brand btn-sm" onclick="addSpan()">➕ إضافة فتحة</button>
+            </div>
+            <div id="spans-list"></div>
+
+            <div class="card-title" style="margin-top:14px;">
+              <h2>🧱 خواص المادة والمقطع (مهمة للهبوط والسهم)</h2>
+            </div>
+            <div class="hint-box">
+              تُستخدم قيم <b>E</b> و <b>I</b> لحساب تأثير <b>هبوط أو ارتفاع المساند</b> وقيمة <b>السهم المرن δ</b> بدقة. يمكنك إدخال أبعاد مقطع مستطيل ليحسبها تلقائياً.
+            </div>
+            <div class="field-row">
+              <div class="field"><label>معامل المرونة E (GPa)</label><input type="number" step="1" min="1" id="inp-E" value="25" oninput="solveAndRender()" /></div>
+              <div class="field"><label>عزم العطالة I (cm⁴)</label><input type="number" step="1000" min="10" id="inp-I" value="540000" oninput="solveAndRender()" /></div>
+            </div>
+            <div class="field-row three">
+              <div class="field"><label>حاسبة سريعة: عرض b (cm)</label><input type="number" step="5" min="5" id="sec-b" value="30" oninput="calcRectSection()" /></div>
+              <div class="field"><label>ارتفاع h (cm)</label><input type="number" step="5" min="5" id="sec-h" value="60" oninput="calcRectSection()" /></div>
+              <div class="field"><label>المساحة A (cm²)</label><input type="number" step="10" min="10" id="inp-A" value="1800" oninput="solveAndRender()" /></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: SUPPORTS, SETTLEMENT & HINGES -->
+          <div id="pane-supports" class="tab-pane">
+            <div class="card-title">
+              <h2>🔺 المساند، هبوط/ارتفاع المسند، والمفاصل</h2>
+            </div>
+            <div class="hint-box">
+              <b>إشارة الهبوط والارتفاع (Δy بالملم):</b> أدخل قيمة <b>سالبة (مثلاً 15−)</b> لهبوط المسند للأسفل، أو <b>موجبة (مثلاً 10+)</b> لارتفاع المسند للأعلى، أو <b>0</b> بدون هبوط.
+            </div>
+            <div id="nodes-list"></div>
+          </div>
+
+          <!-- TAB 3: LOADS -->
+          <div id="pane-loads" class="tab-pane">
+            <div class="card-title">
+              <h2>⬇️ الأحمال المطبّقة على الجائز</h2>
+              <button type="button" class="btn btn-brand btn-sm" onclick="addLoad()">➕ إضافة حمل</button>
+            </div>
+            <div class="hint-box">
+              المسافات <b>a</b> و <b>b</b> تُقاس محلياً من <b>بداية الفتحة المختارة (من اليسار)</b> بالمتر.
+            </div>
+            <div id="loads-list"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ==================== RIGHT COLUMN: DIAGRAMS & RESULTS ==================== -->
+      <main class="results-col">
+        <!-- KPI SUMMARY -->
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <!-- INTERACTIVE PROBE BAR -->
+        <div class="probe-bar">
+          <div>🎯 <b>المسبار التفاعلي:</b> مرّر الماوس أو إصبعك على أي مخطط</div>
+          <div class="probe-vals" id="probe-vals">
+            <span class="probe-pill">x = — m</span>
+            <span class="probe-pill">M = — kN·m</span>
+            <span class="probe-pill">V = — kN</span>
+            <span class="probe-pill">N = — kN</span>
+            <span class="probe-pill">δ = — mm</span>
+          </div>
+        </div>
+
+        <!-- DIAGRAMS CARD -->
+        <div class="card" style="padding:14px;">
+          <div class="diagram-controls no-print">
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+              <label class="toggle-check"><input type="checkbox" id="chk-show-n" checked onchange="renderAllCanvases()" /> إظهار المحوري (N)</label>
+              <label class="toggle-check"><input type="checkbox" id="chk-show-d" checked onchange="renderAllCanvases()" /> إظهار السهم والتشوه (δ)</label>
+            </div>
+            <span style="font-size:11.5px;color:var(--muted);font-weight:700;" id="total-len-lbl"></span>
+          </div>
+
+          <div class="canvas-stack" id="canvas-stack">
+            <div class="diag-box">
+              <div class="diag-head">
+                <span>🏗️ الجائز، الأحمال، هبوط المساند، وردود الأفعال</span>
+                <span class="diag-tag" style="background:var(--brand-soft);color:var(--brand);">المقياس الموحّد (m)</span>
+              </div>
+              <canvas id="cv-beam" height="190"></canvas>
+            </div>
+
+            <div class="diag-box" id="wrap-cv-n">
+              <div class="diag-head">
+                <span>↔️ مخطط القوة المحورية — Axial Force N(x)</span>
+                <span class="diag-tag" style="background:rgba(124,58,237,0.12);color:var(--c-n);">kN (شد + / ضغط −)</span>
+              </div>
+              <canvas id="cv-n" height="125"></canvas>
+            </div>
+
+            <div class="diag-box">
+              <div class="diag-head">
+                <span>✂️ مخطط قوة القص — Shear Force V(x)</span>
+                <span class="diag-tag" style="background:rgba(2,132,199,0.12);color:var(--c-v);">kN</span>
+              </div>
+              <canvas id="cv-v" height="155"></canvas>
+            </div>
+
+            <div class="diag-box">
+              <div class="diag-head">
+                <span>📉 مخطط عزم الانعطاف — Bending Moment M(x)</span>
+                <span class="diag-tag" id="m-sign-tag" style="background:rgba(225,29,72,0.12);color:var(--c-m);">kN·m (الموجب للأسفل)</span>
+              </div>
+              <canvas id="cv-m" height="175"></canvas>
+            </div>
+
+            <div class="diag-box" id="wrap-cv-d">
+              <div class="diag-head">
+                <span>〰️ مخطط السهم والتشوه المرن — Deflection δ(x)</span>
+                <span class="diag-tag" style="background:rgba(5,150,105,0.12);color:var(--c-d);">mm (السالب للأسفل)</span>
+              </div>
+              <canvas id="cv-d" height="140"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- REACTIONS TABLE -->
+        <div class="card">
+          <div class="card-title">
+            <h2>⚖️ جدول ردود الأفعال الكاملة والتحقق من التوازن</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المسند / العقدة</th>
+                  <th>الموقع x (m)</th>
+                  <th>نوع المسند</th>
+                  <th>الهبوط / الارتفاع Δy (mm)</th>
+                  <th>الرد الشاقولي Ry (kN)</th>
+                  <th>الرد الأفقي Rx (kN)</th>
+                  <th>عزم الوثاقة Mr (kN·m)</th>
+                </tr>
+              </thead>
+              <tbody id="reactions-tbody"></tbody>
+            </table>
+          </div>
+          <div class="eq-check" id="eq-check-box"></div>
+        </div>
+
+        <!-- SPAN EXTREMES TABLE -->
+        <div class="card">
+          <div class="card-title">
+            <h2>📊 ملخص القيم الحرجة لكل فتحة</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الفتحة</th>
+                  <th>الطول L (m)</th>
+                  <th>M يسار (kN·m)</th>
+                  <th>أكبر M+ (kN·m)</th>
+                  <th>M يمين (kN·m)</th>
+                  <th>V يسار (kN)</th>
+                  <th>V يمين (kN)</th>
+                  <th>أقصى سهم |δ| (mm)</th>
+                </tr>
+              </thead>
+              <tbody id="spans-res-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. AUTO THEME SYNC WITH PARENT APP (index.html)
+       ========================================================================= */
+    let activeBrandRGB = { r: 15, g: 92, b: 82 };
+
+    function parseColorToRGB(colorStr) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = c.height = 1;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0f5c52';
+        ctx.fillStyle = colorStr;
+        ctx.fillRect(0, 0, 1, 1);
+        const d = ctx.getImageData(0, 0, 1, 1).data;
+        return { r: d[0], g: d[1], b: d[2] };
+      } catch (e) { return { r: 15, g: 92, b: 82 }; }
+    }
+
+    function applyBrandPalette(colorStr) {
+      if (!colorStr) return;
+      const rgb = parseColorToRGB(colorStr.trim());
+      activeBrandRGB = rgb;
+      const root = document.documentElement.style;
+      const dr = Math.round(rgb.r * 0.72), dg = Math.round(rgb.g * 0.72), db = Math.round(rgb.b * 0.72);
+      const ddr = Math.round(rgb.r * 0.44), ddg = Math.round(rgb.g * 0.44), ddb = Math.round(rgb.b * 0.44);
+      root.setProperty('--brand', 'rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ')');
+      root.setProperty('--brand-dark', 'rgb(' + dr + ',' + dg + ',' + db + ')');
+      root.setProperty('--brand-darker', 'rgb(' + ddr + ',' + ddg + ',' + ddb + ')');
+      root.setProperty('--brand-soft', 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.11)');
+      root.setProperty('--brand-glow', 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.28)');
+    }
+
+    function syncParentTheme() {
+      try {
+        if (!window.parent || window.parent === window) return;
+        const pDoc = window.parent.document;
+        if (!pDoc || !pDoc.documentElement) return;
+        document.body.classList.add('embedded-in-app');
+        const isDark = pDoc.body && pDoc.body.classList.contains('dark');
+        document.body.classList.toggle('dark', !!isDark);
+        const pBodyStyle = window.parent.getComputedStyle(pDoc.body);
+        const pRootStyle = window.parent.getComputedStyle(pDoc.documentElement);
+        const pBrand = (pBodyStyle.getPropertyValue('--brand') || pRootStyle.getPropertyValue('--brand') || '').trim();
+        if (pBrand) applyBrandPalette(pBrand);
+        const pBg = (pBodyStyle.getPropertyValue('--bg') || pRootStyle.getPropertyValue('--bg') || '').trim();
+        if (pBg) document.documentElement.style.setProperty('--bg', pBg);
+        renderAllCanvases();
+      } catch (e) {}
+    }
+
+    function initParentThemeObserver() {
+      try {
+        if (!window.parent || window.parent === window) return;
+        const pDoc = window.parent.document;
+        if (!pDoc || !pDoc.documentElement) return;
+        syncParentTheme();
+        const obs = new MutationObserver(() => syncParentTheme());
+        obs.observe(pDoc.documentElement, { attributes: true, attributeFilter: ['style', 'class', 'data-theme'] });
+        if (pDoc.body) obs.observe(pDoc.body, { attributes: true, attributeFilter: ['style', 'class', 'data-theme'] });
+        window.addEventListener('storage', syncParentTheme);
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       2. APPLICATION STATE & HELPERS
+       ========================================================================= */
+    const NODE_LETTERS = 'ABCDEFGHIJKLMN';
+
+    const appState = {
+      syrianMomentDown: true, // Positive M drawn downward (tension side)
+      spans: [],   // [{ L: 5, kI: 1 }]
+      nodes: [],   // [{ type: 'pinned'|'roller'|'fixed'|'free', dy: 0 (mm), hinge: false }]
+      loads: [],   // [{ spanIdx, type: 'udl'|'trap'|'point'|'inclined'|'axial'|'moment', q1, q2, a, b, P, ang, M0 }]
+      probeX: null,
+      result: null
+    };
+
+    function fmt(n, d = 2) {
+      if (n === null || n === undefined || isNaN(n) || !isFinite(n)) return '0';
+      if (Math.abs(n) < 1e-6) return '0';
+      return Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._tToast);
+      window._tToast = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function toggleDark() {
+      document.body.classList.toggle('dark');
+      renderAllCanvases();
+    }
+
+    function toggleSignMode() {
+      appState.syrianMomentDown = !appState.syrianMomentDown;
+      document.getElementById('btn-sign-mode').textContent = appState.syrianMomentDown
+        ? '🔄 النظام السوري (M+ للأسفل)'
+        : '🔄 النظام الأمريكي (M+ للأعلى)';
+      document.getElementById('m-sign-tag').textContent = appState.syrianMomentDown
+        ? 'kN·m (الموجب للأسفل — جهة الشد)'
+        : 'kN·m (الموجب للأعلى)';
+      renderAllCanvases();
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('pane-' + id).classList.add('active');
+    }
+
+    function calcRectSection() {
+      const b = Math.max(5, parseFloat(document.getElementById('sec-b').value) || 30);
+      const h = Math.max(5, parseFloat(document.getElementById('sec-h').value) || 60);
+      const Icm4 = (b * Math.pow(h, 3)) / 12;
+      const Acm2 = b * h;
+      document.getElementById('inp-I').value = Math.round(Icm4);
+      document.getElementById('inp-A').value = Math.round(Acm2);
+      solveAndRender();
+    }
+
+    /* =========================================================================
+       3. UI RENDERERS FOR INPUT LISTS
+       ========================================================================= */
+    function renderSpansUI() {
+      const wrap = document.getElementById('spans-list');
+      wrap.innerHTML = appState.spans.map((sp, i) => `
+        <div class="item-box">
+          <div class="item-head">
+            <span>الفتحة ${i + 1} (${NODE_LETTERS[i]} → ${NODE_LETTERS[i + 1]})</span>
+            ${appState.spans.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeSpan(${i})">حذف</button>` : ''}
+          </div>
+          <div class="field-row">
+            <div class="field"><label>الطول L (m)</label><input type="number" step="0.5" min="0.5" value="${sp.L}" onchange="updateSpan(${i},'L',this.value)" /></div>
+            <div class="field"><label>معامل العطالة النسبي (×I)</label><input type="number" step="0.25" min="0.1" value="${sp.kI}" onchange="updateSpan(${i},'kI',this.value)" /></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderNodesUI() {
+      const wrap = document.getElementById('nodes-list');
+      let cumX = 0;
+      wrap.innerHTML = appState.nodes.map((nd, i) => {
+        const xPos = cumX;
+        if (i < appState.spans.length) cumX += appState.spans[i].L;
+        const isInterior = (i > 0 && i < appState.nodes.length - 1);
+        const canSettle = (nd.type !== 'free');
+        return `
+          <div class="item-box">
+            <div class="item-head">
+              <div><span class="node-pill">${NODE_LETTERS[i]}</span> عند x = ${fmt(xPos, 2)} m</div>
+              ${isInterior ? `<label class="toggle-check"><input type="checkbox" ${nd.hinge ? 'checked' : ''} onchange="updateNode(${i},'hinge',this.checked)" /> مفصل داخلي</label>` : ''}
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>نوع المسند</label>
+                <select onchange="updateNode(${i},'type',this.value)">
+                  <option value="pinned" ${nd.type === 'pinned' ? 'selected' : ''}>مفصلي ثابت (Pinned)</option>
+                  <option value="roller" ${nd.type === 'roller' ? 'selected' : ''}>متدحرج (Roller)</option>
+                  <option value="fixed" ${nd.type === 'fixed' ? 'selected' : ''}>وثاقة (Fixed)</option>
+                  <option value="free" ${nd.type === 'free' ? 'selected' : ''}>نهاية حرة / بدون مسند</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>هبوط (−) / ارتفاع (+) Δy (mm)</label>
+                <input type="number" step="1" value="${nd.dy}" ${canSettle ? '' : 'disabled'} onchange="updateNode(${i},'dy',this.value)" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLoadsUI() {
+      const wrap = document.getElementById('loads-list');
+      if (!appState.loads.length) {
+        wrap.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:14px;">لا توجد أحمال حالياً — اضغط «➕ إضافة حمل»</div>';
+        return;
+      }
+      const spanOpts = (sel) => appState.spans.map((sp, idx) =>
+        `<option value="${idx}" ${idx === sel ? 'selected' : ''}>الفتحة ${idx + 1} (${NODE_LETTERS[idx]}→${NODE_LETTERS[idx + 1]}، L=${sp.L}m)</option>`
+      ).join('');
+
+      wrap.innerHTML = appState.loads.map((ld, i) => {
+        const maxL = (appState.spans[ld.spanIdx] ? appState.spans[ld.spanIdx].L : 5);
+        let fields = '';
+        if (ld.type === 'udl') {
+          fields = `
+            <div class="field-row three">
+              <div class="field"><label>الشدة q (kN/m)</label><input type="number" step="1" value="${ld.q1}" onchange="updateLoad(${i},'q1',this.value)" /></div>
+              <div class="field"><label>من a (m)</label><input type="number" step="0.25" min="0" max="${maxL}" value="${ld.a}" onchange="updateLoad(${i},'a',this.value)" /></div>
+              <div class="field"><label>إلى b (m)</label><input type="number" step="0.25" min="0" max="${maxL}" value="${ld.b}" onchange="updateLoad(${i},'b',this.value)" /></div>
+            </div>`;
+        } else if (ld.type === 'trap') {
+          fields = `
+            <div class="field-row">
+              <div class="field"><label>الشدة بداية q1 (kN/m)</label><input type="number" step="1" value="${ld.q1}" onchange="updateLoad(${i},'q1',this.value)" /></div>
+              <div class="field"><label>الشدة نهاية q2 (kN/m)</label><input type="number" step="1" value="${ld.q2}" onchange="updateLoad(${i},'q2',this.value)" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>من a (m)</label><input type="number" step="0.25" min="0" max="${maxL}" value="${ld.a}" onchange="updateLoad(${i},'a',this.value)" /></div>
+              <div class="field"><label>إلى b (m)</label><input type="number" step="0.25" min="0" max="${maxL}" value="${ld.b}" onchange="updateLoad(${i},'b',this.value)" /></div>
+            </div>`;
+        } else if (ld.type === 'point') {
+          fields = `
+            <div class="field-row">
+              <div class="field"><label>القوة الشاقولية P (kN)</label><input type="number" step="5" value="${ld.P}" onchange="updateLoad(${i},'P',this.value)" /></div>
+              <div class="field"><label>المسافة a (m)</label><input type="number" step="0.25" min="0" max="${maxL}" value="${ld.a}" onchange="updateLoad(${i},'a',this.value)" /></div>
+            </div>`;
+        } else if (ld.type === 'inclined') {
+          fields = `
+            <div class="field-row three">
+              <div class="field"><label>القوة P (kN)</label><input type="number" step="5" value="${ld.P}" onchange="updateLoad(${i},'P',this.value)" /></div>
+              <div class="field"><label>الزاوية θ° عن الأفقي</label><input type="number" step="5" value="${ld.ang}" onchange="updateLoad(${i},'ang',this.value)" /></div>
+              <div class="field"><label>المسافة a (m)</label><input type="number" step="0.25" min="0" max="${maxL}" value="${ld.a}" onchange="updateLoad(${i},'a',this.value)" /></div>
+            </div>`;
+        } else if (ld.type === 'axial') {
+          fields = `
+            <div class="field-row">
+              <div class="field"><label>قوة أفقية Px (+ يمين / − يسار)</label><input type="number" step="5" value="${ld.P}" onchange="updateLoad(${i},'P',this.value)" /></div>
+              <div class="field"><label>المسافة a (m)</label><input type="number" step="0.25" min="0" max="${maxL}" value="${ld.a}" onchange="updateLoad(${i},'a',this.value)" /></div>
+            </div>`;
+        } else if (ld.type === 'moment') {
+          fields = `
+            <div class="field-row">
+              <div class="field"><label>العزم M0 (+ مع العقارب ↻)</label><input type="number" step="5" value="${ld.M0}" onchange="updateLoad(${i},'M0',this.value)" /></div>
+              <div class="field"><label>المسافة a (m)</label><input type="number" step="0.25" min="0" max="${maxL}" value="${ld.a}" onchange="updateLoad(${i},'a',this.value)" /></div>
+            </div>`;
+        }
+
+        return `
+          <div class="item-box">
+            <div class="item-head">
+              <span>حمل #${i + 1}</span>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removeLoad(${i})">حذف</button>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>نوع الحمل</label>
+                <select onchange="changeLoadType(${i}, this.value)">
+                  <option value="udl" ${ld.type === 'udl' ? 'selected' : ''}>موزّع منتظم (q)</option>
+                  <option value="trap" ${ld.type === 'trap' ? 'selected' : ''}>مثلثي / شبه منحرف</option>
+                  <option value="point" ${ld.type === 'point' ? 'selected' : ''}>قوة مركّزة شاقولية (P)</option>
+                  <option value="inclined" ${ld.type === 'inclined' ? 'selected' : ''}>قوة مائلة (P, θ°)</option>
+                  <option value="axial" ${ld.type === 'axial' ? 'selected' : ''}>قوة محورية أفقية (Px)</option>
+                  <option value="moment" ${ld.type === 'moment' ? 'selected' : ''}>عزم مركّز (M0)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>الفتحة</label>
+                <select onchange="updateLoad(${i},'spanIdx',parseInt(this.value,10))">${spanOpts(ld.spanIdx)}</select>
+              </div>
+            </div>
+            ${fields}
+          </div>`;
+      }).join('');
+    }
+
+    function addSpan() {
+      if (appState.spans.length >= 8) { showToast('الحد الأقصى 8 فتحات'); return; }
+      appState.spans.push({ L: 5, kI: 1 });
+      appState.nodes.push({ type: 'roller', dy: 0, hinge: false });
+      renderAllUI();
+      solveAndRender();
+    }
+
+    function removeSpan(idx) {
+      if (appState.spans.length <= 1) return;
+      appState.spans.splice(idx, 1);
+      appState.nodes.splice(idx + 1, 1);
+      appState.loads = appState.loads
+        .filter(l => l.spanIdx !== idx)
+        .map(l => ({ ...l, spanIdx: l.spanIdx > idx ? l.spanIdx - 1 : l.spanIdx }));
+      renderAllUI();
+      solveAndRender();
+    }
+
+    function updateSpan(idx, key, val) {
+      const num = Math.max(0.2, parseFloat(val) || 1);
+      appState.spans[idx][key] = num;
+      if (key === 'L') {
+        appState.loads.forEach(l => {
+          if (l.spanIdx === idx) {
+            if (l.a > num) l.a = num;
+            if (l.b > num) l.b = num;
+          }
+        });
+      }
+      renderAllUI();
+      solveAndRender();
+    }
+
+    function updateNode(idx, key, val) {
+      if (key === 'dy') appState.nodes[idx].dy = parseFloat(val) || 0;
+      else if (key === 'hinge') appState.nodes[idx].hinge = !!val;
+      else {
+        appState.nodes[idx].type = val;
+        if (val === 'free') appState.nodes[idx].dy = 0;
+      }
+      renderNodesUI();
+      solveAndRender();
+    }
+
+    function addLoad() {
+      const L0 = appState.spans[0].L;
+      appState.loads.push({ spanIdx: 0, type: 'udl', q1: 20, q2: 20, a: 0, b: L0, P: 50, ang: 60, M0: 30 });
+      renderLoadsUI();
+      solveAndRender();
+    }
+
+    function removeLoad(idx) {
+      appState.loads.splice(idx, 1);
+      renderLoadsUI();
+      solveAndRender();
+    }
+
+    function changeLoadType(idx, newType) {
+      const ld = appState.loads[idx];
+      const L = appState.spans[ld.spanIdx].L;
+      ld.type = newType;
+      if (newType === 'udl') { ld.a = 0; ld.b = L; ld.q1 = ld.q1 || 20; }
+      else if (newType === 'trap') { ld.a = 0; ld.b = L; ld.q1 = 0; ld.q2 = 30; }
+      else { ld.a = +(L / 2).toFixed(2); }
+      renderLoadsUI();
+      solveAndRender();
+    }
+
+    function updateLoad(idx, key, val) {
+      const ld = appState.loads[idx];
+      if (key === 'spanIdx') {
+        ld.spanIdx = val;
+        const L = appState.spans[val].L;
+        ld.a = Math.min(ld.a, L);
+        ld.b = (ld.type === 'udl' || ld.type === 'trap') ? L : ld.b;
+        renderLoadsUI();
+      } else {
+        ld[key] = parseFloat(val) || 0;
+      }
+      solveAndRender();
+    }
+
+    function renderAllUI() {
+      renderSpansUI();
+      renderNodesUI();
+      renderLoadsUI();
+    }
+
+    /* =========================================================================
+       4. DIRECT STIFFNESS METHOD (DSM) SOLVER WITH SETTLEMENT & HINGES
+       ========================================================================= */
+    const GAUSS4_X = [-0.8611363116, -0.3399810436, 0.3399810436, 0.8611363116];
+    const GAUSS4_W = [0.3478548451, 0.6521451549, 0.6521451549, 0.3478548451];
+
+    function hermiteN(xi, L) {
+      const xi2 = xi * xi, xi3 = xi2 * xi;
+      return [
+        1 - 3 * xi2 + 2 * xi3,
+        L * (xi - 2 * xi2 + xi3),
+        3 * xi2 - 2 * xi3,
+        L * (-xi2 + xi3)
+      ];
+    }
+
+    function hermiteNd(xi, L) {
+      const xi2 = xi * xi;
+      return [
+        (6 / L) * (-xi + xi2),
+        1 - 4 * xi + 3 * xi2,
+        (6 / L) * (xi - xi2),
+        -2 * xi + 3 * xi2
+      ];
+    }
+
+    function solveLinearSystem(A, b) {
+      const n = b.length;
+      if (n === 0) return [];
+      const M = A.map((row, i) => [...row, b[i]]);
+      let maxDiag = 0;
+      for (let i = 0; i < n; i++) maxDiag = Math.max(maxDiag, Math.abs(M[i][i]));
+      if (maxDiag < 1e-12) return null;
+
+      for (let col = 0; col < n; col++) {
+        let pivotRow = col;
+        let maxVal = Math.abs(M[col][col]);
+        for (let r = col + 1; r < n; r++) {
+          if (Math.abs(M[r][col]) > maxVal) { maxVal = Math.abs(M[r][col]); pivotRow = r; }
+        }
+        if (maxVal < 1e-10 * maxDiag) return null; // Singular / unstable mechanism
+        if (pivotRow !== col) { const tmp = M[col]; M[col] = M[pivotRow]; M[pivotRow] = tmp; }
+        const piv = M[col][col];
+        for (let r = col + 1; r < n; r++) {
+          const factor = M[r][col] / piv;
+          if (Math.abs(factor) < 1e-15) continue;
+          for (let c = col; c <= n; c++) M[r][c] -= factor * M[col][c];
+        }
+      }
+      const x = new Array(n).fill(0);
+      for (let i = n - 1; i >= 0; i--) {
+        let sum = M[i][n];
+        for (let j = i + 1; j < n; j++) sum -= M[i][j] * x[j];
+        x[i] = sum / M[i][i];
+      }
+      return x;
+    }
+
+    function solveBeam() {
+      const E_kNm2 = (parseFloat(document.getElementById('inp-E').value) || 25) * 1e6; // GPa -> kN/m^2
+      const I_m4 = (parseFloat(document.getElementById('inp-I').value) || 540000) * 1e-8; // cm^4 -> m^4
+      const A_m2 = (parseFloat(document.getElementById('inp-A').value) || 1800) * 1e-4; // cm^2 -> m^2
+
+      // 1) Main node coordinates
+      const mainX = [0];
+      for (let i = 0; i < appState.spans.length; i++) {
+        mainX.push(mainX[i] + appState.spans[i].L);
+      }
+      const totalL = mainX[mainX.length - 1];
+
+      // 2) Build sub-mesh per span (subdivide into 6 sub-elements + exact load breakpoints)
+      const meshNodes = []; // [{ x, mainIdx: number|-1, isHinge }]
+      const elements = [];  // [{ n1, n2, L, EI, EA, spanIdx, xStart, loads: [] }]
+
+      function addMeshNode(x, mainIdx, isHinge) {
+        for (let i = 0; i < meshNodes.length; i++) {
+          if (Math.abs(meshNodes[i].x - x) < 1e-6) {
+            if (mainIdx >= 0) meshNodes[i].mainIdx = mainIdx;
+            if (isHinge) meshNodes[i].isHinge = true;
+            return i;
+          }
+        }
+        meshNodes.push({ x, mainIdx, isHinge: !!isHinge });
+        return meshNodes.length - 1;
+      }
+
+      for (let s = 0; s < appState.spans.length; s++) {
+        const sp = appState.spans[s];
+        const x0 = mainX[s];
+        const cuts = [0, sp.L];
+        const nSub = 6;
+        for (let k = 1; k < nSub; k++) cuts.push((sp.L * k) / nSub);
+
+        appState.loads.forEach(ld => {
+          if (ld.spanIdx !== s) return;
+          const a = Math.max(0, Math.min(sp.L, ld.a));
+          cuts.push(a);
+          if (ld.type === 'udl' || ld.type === 'trap') {
+            const b = Math.max(0, Math.min(sp.L, ld.b));
+            cuts.push(b);
+          }
+        });
+
+        cuts.sort((p, q) => p - q);
+        const uniq = [cuts[0]];
+        for (let i = 1; i < cuts.length; i++) {
+          if (cuts[i] - uniq[uniq.length - 1] > 1e-5) uniq.push(cuts[i]);
+        }
+
+        const EI = E_kNm2 * I_m4 * (sp.kI || 1);
+        const EA = E_kNm2 * A_m2;
+
+        for (let i = 0; i < uniq.length - 1; i++) {
+          const xa = x0 + uniq[i];
+          const xb = x0 + uniq[i + 1];
+          const m1 = (i === 0) ? s : -1;
+          const m2 = (i === uniq.length - 2) ? s + 1 : -1;
+          const n1 = addMeshNode(xa, m1, m1 >= 0 ? appState.nodes[m1].hinge : false);
+          const n2 = addMeshNode(xb, m2, m2 >= 0 ? appState.nodes[m2].hinge : false);
+          elements.push({ n1, n2, L: xb - xa, EI, EA, spanIdx: s, xStart: xa, xEnd: xb, localDist: [] });
+        }
+      }
+
+      // 3) Assign DOF indices (with split rotational DOFs for internal hinges)
+      let nDOF = 0;
+      meshNodes.forEach(nd => {
+        nd.dofUx = nDOF++;
+        nd.dofUy = nDOF++;
+        if (nd.isHinge) {
+          nd.dofThL = nDOF++;
+          nd.dofThR = nDOF++;
+        } else {
+          nd.dofThL = nDOF;
+          nd.dofThR = nDOF;
+          nDOF++;
+        }
+      });
+
+      const K = Array.from({ length: nDOF }, () => new Array(nDOF).fill(0));
+      const Feq = new Array(nDOF).fill(0); // Equivalent nodal loads = F_nodal - FEF
+
+      // Helper to get element's 6 global DOF indices
+      function elemDOFs(el) {
+        const nd1 = meshNodes[el.n1];
+        const nd2 = meshNodes[el.n2];
+        return [nd1.dofUx, nd1.dofUy, nd1.dofThR, nd2.dofUx, nd2.dofUy, nd2.dofThL];
+      }
+
+      function elemKe(el) {
+        const L = el.L, L2 = L * L, L3 = L2 * L;
+        const ea = el.EA / L;
+        const c1 = 12 * el.EI / L3, c2 = 6 * el.EI / L2, c3 = 4 * el.EI / L, c4 = 2 * el.EI / L;
+        return [
+          [ ea,   0,   0, -ea,   0,   0],
+          [  0,  c1,  c2,   0, -c1,  c2],
+          [  0,  c2,  c3,   0, -c2,  c4],
+          [-ea,   0,   0,  ea,   0,   0],
+          [  0, -c1, -c2,   0,  c1, -c2],
+          [  0,  c2,  c4,   0, -c2,  c3]
+        ];
+      }
+
+      // 4) Assemble stiffness
+      elements.forEach(el => {
+        const ke = elemKe(el);
+        const d = elemDOFs(el);
+        el.fef = [0, 0, 0, 0, 0, 0];
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 6; c++) K[d[r]][d[c]] += ke[r][c];
+        }
+      });
+
+      // 5) Assemble loads & track global equilibrium sums
+      let sumExtFx = 0, sumExtFy = 0, sumExtM0 = 0; // M0 about x=0, CCW positive
+      let hasHorizontalLoad = false;
+
+      function applyNodalPointLoad(xGlobal, Px, PyDown, Mccw) {
+        // Find matching mesh node
+        const ndIdx = meshNodes.findIndex(nd => Math.abs(nd.x - xGlobal) < 1e-4);
+        if (ndIdx < 0) return;
+        const nd = meshNodes[ndIdx];
+        Feq[nd.dofUx] += Px;
+        Feq[nd.dofUy] += -PyDown;
+        // Apply moment to right side (or shared)
+        Feq[nd.dofThR] += Mccw;
+        sumExtFx += Px;
+        sumExtFy += -PyDown;
+        sumExtM0 += (-PyDown) * xGlobal + Mccw;
+        if (Math.abs(Px) > 1e-9) hasHorizontalLoad = true;
+      }
+
+      appState.loads.forEach(ld => {
+        const sp = appState.spans[ld.spanIdx];
+        if (!sp) return;
+        const x0 = mainX[ld.spanIdx];
+
+        if (ld.type === 'point') {
+          const a = Math.max(0, Math.min(sp.L, ld.a));
+          applyNodalPointLoad(x0 + a, 0, ld.P, 0);
+        } else if (ld.type === 'inclined') {
+          const a = Math.max(0, Math.min(sp.L, ld.a));
+          const rad = (ld.ang * Math.PI) / 180;
+          const Px = ld.P * Math.cos(rad);
+          const Py = ld.P * Math.sin(rad);
+          applyNodalPointLoad(x0 + a, Px, Py, 0);
+        } else if (ld.type === 'axial') {
+          const a = Math.max(0, Math.min(sp.L, ld.a));
+          applyNodalPointLoad(x0 + a, ld.P, 0, 0);
+        } else if (ld.type === 'moment') {
+          const a = Math.max(0, Math.min(sp.L, ld.a));
+          // User enters M0 positive CW -> CCW = -M0
+          applyNodalPointLoad(x0 + a, 0, 0, -ld.M0);
+        } else if (ld.type === 'udl' || ld.type === 'trap') {
+          const a = Math.max(0, Math.min(sp.L, Math.min(ld.a, ld.b)));
+          const b = Math.max(0, Math.min(sp.L, Math.max(ld.a, ld.b)));
+          if (b - a < 1e-6) return;
+          const qStart = ld.q1;
+          const qEnd = (ld.type === 'udl') ? ld.q1 : ld.q2;
+          const gxA = x0 + a, gxB = x0 + b;
+
+          // Global sum for equilibrium check
+          const len = b - a;
+          const Wtot = 0.5 * (qStart + qEnd) * len;
+          const xCent = gxA + (Math.abs(qStart + qEnd) > 1e-9 ? (len * (qStart + 2 * qEnd)) / (3 * (qStart + qEnd)) : len / 2);
+          sumExtFy += -Wtot;
+          sumExtM0 += -Wtot * xCent;
+
+          // Distribute to overlapping sub-elements using exact 4-pt Gauss quadrature
+          elements.forEach(el => {
+            if (el.spanIdx !== ld.spanIdx) return;
+            if (el.xEnd <= gxA + 1e-6 || el.xStart >= gxB - 1e-6) return;
+            const t1 = (el.xStart - gxA) / (gxB - gxA);
+            const t2 = (el.xEnd - gxA) / (gxB - gxA);
+            const qe1 = qStart + (qEnd - qStart) * t1;
+            const qe2 = qStart + (qEnd - qStart) * t2;
+            el.localDist.push({ q1: qe1, q2: qe2 });
+
+            const Le = el.L;
+            const fef = [0, 0, 0, 0, 0, 0];
+            for (let g = 0; g < 4; g++) {
+              const xi = 0.5 * (GAUSS4_X[g] + 1); // [0,1]
+              const wg = 0.5 * GAUSS4_W[g] * Le;
+              const qx = qe1 + (qe2 - qe1) * xi;
+              const N = hermiteN(xi, Le);
+              fef[1] += qx * N[0] * wg;
+              fef[2] += qx * N[1] * wg;
+              fef[4] += qx * N[2] * wg;
+              fef[5] += qx * N[3] * wg;
+            }
+            const d = elemDOFs(el);
+            for (let r = 0; r < 6; r++) {
+              el.fef[r] += fef[r];
+              Feq[d[r]] -= fef[r];
+            }
+          });
+        }
+      });
+
+      // 6) Boundary conditions & prescribed displacements (settlements)
+      const restrained = new Map(); // dof -> prescribedValue (m or rad)
+      let hasUxRestraint = false;
+      let firstSupportedNode = null;
+
+      meshNodes.forEach(nd => {
+        if (nd.mainIdx < 0) return;
+        const cfg = appState.nodes[nd.mainIdx];
+        const dyMeters = (cfg.dy || 0) / 1000.0; // mm -> m (negative = downward settlement)
+        if (cfg.type === 'pinned') {
+          restrained.set(nd.dofUx, 0);
+          restrained.set(nd.dofUy, dyMeters);
+          hasUxRestraint = true;
+          if (!firstSupportedNode) firstSupportedNode = nd;
+        } else if (cfg.type === 'roller') {
+          restrained.set(nd.dofUy, dyMeters);
+          if (!firstSupportedNode) firstSupportedNode = nd;
+        } else if (cfg.type === 'fixed') {
+          restrained.set(nd.dofUx, 0);
+          restrained.set(nd.dofUy, dyMeters);
+          restrained.set(nd.dofThL, 0);
+          restrained.set(nd.dofThR, 0);
+          hasUxRestraint = true;
+          if (!firstSupportedNode) firstSupportedNode = nd;
+        }
+      });
+
+      if (!hasUxRestraint) {
+        if (hasHorizontalLoad) {
+          return { error: '⚠️ الجائز غير مستقر أفقياً: توجد قوى أفقية/مائلة ولكن جميع المساند متدحرجة (Roller). يرجى تحويل أحد المساند إلى مفصلي ثابت (Pinned) أو وثاقة (Fixed).' };
+        }
+        if (firstSupportedNode) restrained.set(firstSupportedNode.dofUx, 0);
+        else return { error: '⚠️ لا توجد مساند كافية لتثبيت الجائز! يرجى إضافة مسند واحد على الأقل.' };
+      }
+
+      const freeDOFs = [];
+      for (let i = 0; i < nDOF; i++) if (!restrained.has(i)) freeDOFs.push(i);
+
+      // Partition K_ff * U_f = Feq_f - K_fr * U_r
+      const nf = freeDOFs.length;
+      const Kff = Array.from({ length: nf }, () => new Array(nf).fill(0));
+      const rhs = new Array(nf).fill(0);
+
+      for (let i = 0; i < nf; i++) {
+        const gi = freeDOFs[i];
+        let val = Feq[gi];
+        restrained.forEach((uBar, gr) => {
+          if (Math.abs(uBar) > 1e-12) val -= K[gi][gr] * uBar;
+        });
+        rhs[i] = val;
+        for (let j = 0; j < nf; j++) Kff[i][j] = K[gi][freeDOFs[j]];
+      }
+
+      const Uf = solveLinearSystem(Kff, rhs);
+      if (!Uf) {
+        return { error: '⚠️ الجائز غير مستقر إنشائياً (آلية ميكانيكية — Mechanism)! تحقق من عدد المساند ومواقع المفاصل الداخلية.' };
+      }
+
+      const U = new Array(nDOF).fill(0);
+      for (let i = 0; i < nf; i++) U[freeDOFs[i]] = Uf[i];
+      restrained.forEach((uBar, gr) => { U[gr] = uBar; });
+
+      // 7) Compute reactions R = K * U - Feq
+      const R = new Array(nDOF).fill(0);
+      for (let i = 0; i < nDOF; i++) {
+        if (!restrained.has(i)) continue;
+        let s = -Feq[i];
+        for (let j = 0; j < nDOF; j++) s += K[i][j] * U[j];
+        R[i] = s;
+      }
+
+      const reactions = [];
+      let sumRx = 0, sumRy = 0, sumRM0 = 0;
+      meshNodes.forEach(nd => {
+        if (nd.mainIdx < 0) return;
+        const cfg = appState.nodes[nd.mainIdx];
+        const Rx = (cfg.type === 'pinned' || cfg.type === 'fixed') ? R[nd.dofUx] : 0;
+        const Ry = (cfg.type !== 'free') ? R[nd.dofUy] : 0;
+        const Mr = (cfg.type === 'fixed') ? R[nd.dofThR] : 0; // CCW positive
+        reactions.push({
+          nodeIdx: nd.mainIdx,
+          letter: NODE_LETTERS[nd.mainIdx],
+          x: nd.x,
+          type: cfg.type,
+          dy: cfg.dy || 0,
+          Rx, Ry, Mr
+        });
+        sumRx += Rx;
+        sumRy += Ry;
+        sumRM0 += Ry * nd.x + Mr;
+      });
+
+      // 8) Compute element end forces & dense sampling for diagrams
+      const samples = []; // [{ x, N, V, M, d (mm), spanIdx }]
+      const spanExtremes = appState.spans.map((sp, i) => ({
+        spanIdx: i, L: sp.L, mLeft: 0, mRight: 0, mMaxPos: -Infinity, mMinNeg: Infinity,
+        vLeft: 0, vRight: 0, maxAbsD: 0, initialized: false
+      }));
+
+      elements.forEach(el => {
+        const ke = elemKe(el);
+        const d = elemDOFs(el);
+        const ue = d.map(idx => U[idx]);
+        const fe = new Array(6).fill(0);
+        for (let r = 0; r < 6; r++) {
+          let sum = el.fef[r];
+          for (let c = 0; c < 6; c++) sum += ke[r][c] * ue[c];
+          fe[r] = sum;
+        }
+
+        const N0 = -fe[0];
+        const V0 = fe[1];
+        const M0 = -fe[2];
+        const Le = el.L;
+        const steps = 12;
+        const se = spanExtremes[el.spanIdx];
+
+        for (let k = 0; k <= steps; k++) {
+          const xi = k / steps;
+          const xl = xi * Le;
+          let Vx = V0;
+          let Mx = M0 + V0 * xl;
+          el.localDist.forEach(dl => {
+            const q1 = dl.q1, q2 = dl.q2;
+            const dq = (q2 - q1) / Le;
+            Vx -= q1 * xl + 0.5 * dq * xl * xl;
+            Mx -= 0.5 * q1 * xl * xl + (1 / 6) * dq * xl * xl * xl;
+          });
+          const N = hermiteN(xi, Le);
+          const dy_m = N[0] * ue[1] + N[1] * ue[2] + N[2] * ue[4] + N[3] * ue[5];
+          const dy_mm = dy_m * 1000;
+          const xGlobal = el.xStart + xl;
+
+          samples.push({ x: xGlobal, N: N0, V: Vx, M: Mx, d: dy_mm, spanIdx: el.spanIdx });
+
+          if (!se.initialized && Math.abs(xGlobal - mainX[el.spanIdx]) < 1e-4) {
+            se.mLeft = Mx; se.vLeft = Vx; se.initialized = true;
+          }
+          if (Math.abs(xGlobal - mainX[el.spanIdx + 1]) < 1e-4) {
+            se.mRight = Mx; se.vRight = Vx;
+          }
+          if (Mx > se.mMaxPos) se.mMaxPos = Mx;
+          if (Mx < se.mMinNeg) se.mMinNeg = Mx;
+          if (Math.abs(dy_mm) > se.maxAbsD) se.maxAbsD = Math.abs(dy_mm);
+        }
+      });
+
+      // Global extremes
+      let maxMpos = { val: 0, x: 0 }, maxMneg = { val: 0, x: 0 };
+      let maxV = { val: 0, x: 0 }, maxN = { val: 0, x: 0 }, maxD = { val: 0, x: 0 };
+      samples.forEach(p => {
+        if (p.M > maxMpos.val) maxMpos = { val: p.M, x: p.x };
+        if (p.M < maxMneg.val) maxMneg = { val: p.M, x: p.x };
+        if (Math.abs(p.V) > Math.abs(maxV.val)) maxV = { val: p.V, x: p.x };
+        if (Math.abs(p.N) > Math.abs(maxN.val)) maxN = { val: p.N, x: p.x };
+        if (Math.abs(p.d) > Math.abs(maxD.val)) maxD = { val: p.d, x: p.x };
+      });
+
+      return {
+        error: null,
+        totalL,
+        mainX,
+        samples,
+        reactions,
+        spanExtremes,
+        extremes: { maxMpos, maxMneg, maxV, maxN, maxD },
+        eqCheck: {
+          fx: sumExtFx + sumRx,
+          fy: sumExtFy + sumRy,
+          m0: sumExtM0 + sumRM0
+        }
+      };
+    }
+
+    /* =========================================================================
+       5. SOLVE & UPDATE TABLES + KPIS
+       ========================================================================= */
+    function solveAndRender() {
+      const res = solveBeam();
+      const errEl = document.getElementById('error-banner');
+      if (res.error) {
+        errEl.textContent = res.error;
+        errEl.classList.add('show');
+        appState.result = null;
+        return;
+      }
+      errEl.classList.remove('show');
+      appState.result = res;
+
+      document.getElementById('total-len-lbl').textContent = 'الطول الكلي للجائز: ' + fmt(res.totalL, 2) + ' m';
+
+      // KPIs
+      const ex = res.extremes;
+      document.getElementById('kpi-grid').innerHTML = `
+        <div class="kpi" style="border-top-color:var(--c-m);">
+          <div class="k-lbl">أكبر عزم موجب M+</div>
+          <div class="k-val" style="color:var(--c-m);">+${fmt(ex.maxMpos.val, 2)} kN·m</div>
+          <div class="k-sub">عند x = ${fmt(ex.maxMpos.x, 2)} m</div>
+        </div>
+        <div class="kpi" style="border-top-color:#be123c;">
+          <div class="k-lbl">أكبر عزم سالب M−</div>
+          <div class="k-val" style="color:#be123c;">${fmt(ex.maxMneg.val, 2)} kN·m</div>
+          <div class="k-sub">عند x = ${fmt(ex.maxMneg.x, 2)} m</div>
+        </div>
+        <div class="kpi" style="border-top-color:var(--c-v);">
+          <div class="k-lbl">أقصى قوة قص |Vmax|</div>
+          <div class="k-val" style="color:var(--c-v);">${fmt(ex.maxV.val, 2)} kN</div>
+          <div class="k-sub">عند x = ${fmt(ex.maxV.x, 2)} m</div>
+        </div>
+        <div class="kpi" style="border-top-color:var(--c-n);">
+          <div class="k-lbl">أقصى قوة محورية |Nmax|</div>
+          <div class="k-val" style="color:var(--c-n);">${fmt(ex.maxN.val, 2)} kN</div>
+          <div class="k-sub">${Math.abs(ex.maxN.val) < 1e-4 ? 'لا توجد قوى أفقية' : 'عند x = ' + fmt(ex.maxN.x, 2) + ' m'}</div>
+        </div>
+        <div class="kpi" style="border-top-color:var(--c-d);">
+          <div class="k-lbl">أقصى سهم / انتقال |δmax|</div>
+          <div class="k-val" style="color:var(--c-d);">${fmt(ex.maxD.val, 2)} mm</div>
+          <div class="k-sub">عند x = ${fmt(ex.maxD.x, 2)} m</div>
+        </div>
+      `;
+
+      // Reactions Table
+      const typeAr = { pinned: 'مفصلي ثابت', roller: 'متدحرج', fixed: 'وثاقة', free: 'نهاية حرة' };
+      document.getElementById('reactions-tbody').innerHTML = res.reactions.map(r => `
+        <tr>
+          <td><b>${r.letter}</b></td>
+          <td>${fmt(r.x, 2)}</td>
+          <td>${typeAr[r.type] || r.type}</td>
+          <td style="font-weight:800;color:${r.dy < 0 ? 'var(--bad)' : (r.dy > 0 ? 'var(--ok)' : 'var(--muted)')};direction:ltr;">
+            ${r.dy === 0 ? '0' : (r.dy > 0 ? '+' + fmt(r.dy, 1) + ' ↑' : fmt(r.dy, 1) + ' ↓')}
+          </td>
+          <td style="font-weight:800;direction:ltr;">${r.type === 'free' ? '—' : fmt(r.Ry, 2)}</td>
+          <td style="direction:ltr;">${(r.type === 'pinned' || r.type === 'fixed') ? fmt(r.Rx, 2) : '—'}</td>
+          <td style="direction:ltr;">${r.type === 'fixed' ? fmt(r.Mr, 2) : '—'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('eq-check-box').innerHTML = `
+        <span>✅ التحقق من التوازن الإستاتيكي:</span>
+        <span style="direction:ltr;">ΣFx = ${fmt(res.eqCheck.fx, 4)} kN</span>
+        <span style="direction:ltr;">ΣFy = ${fmt(res.eqCheck.fy, 4)} kN</span>
+        <span style="direction:ltr;">ΣM = ${fmt(res.eqCheck.m0, 4)} kN·m</span>
+      `;
+
+      // Span Extremes Table
+      document.getElementById('spans-res-tbody').innerHTML = res.spanExtremes.map((se, i) => `
+        <tr>
+          <td><b>الفتحة ${i + 1} (${NODE_LETTERS[i]}→${NODE_LETTERS[i + 1]})</b></td>
+          <td>${fmt(se.L, 2)}</td>
+          <td style="direction:ltr;">${fmt(se.mLeft, 2)}</td>
+          <td style="direction:ltr;font-weight:800;color:var(--c-m);">${se.mMaxPos > 0 ? '+' + fmt(se.mMaxPos, 2) : fmt(se.mMaxPos, 2)}</td>
+          <td style="direction:ltr;">${fmt(se.mRight, 2)}</td>
+          <td style="direction:ltr;">${fmt(se.vLeft, 2)}</td>
+          <td style="direction:ltr;">${fmt(se.vRight, 2)}</td>
+          <td style="direction:ltr;font-weight:800;color:var(--c-d);">${fmt(se.maxAbsD, 2)}</td>
+        </tr>
+      `).join('');
+
+      renderAllCanvases();
+    }
+
+    /* =========================================================================
+       6. HIGH-DPI CANVAS RENDERING ENGINE (SYNCHRONIZED DIAGRAMS + PROBE)
+       ========================================================================= */
+    const PAD = { l: 48, r: 48 };
+
+    function prepCanvas(id, cssH) {
+      const cv = document.getElementById(id);
+      const rect = cv.getBoundingClientRect();
+      const w = Math.max(280, rect.width);
+      const dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(cssH * dpr);
+      cv.style.height = cssH + 'px';
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { cv, ctx, w, h: cssH };
+    }
+
+    function renderAllCanvases() {
+      const res = appState.result;
+      if (!res) return;
+      const showN = document.getElementById('chk-show-n').checked;
+      const showD = document.getElementById('chk-show-d').checked;
+      document.getElementById('wrap-cv-n').style.display = showN ? 'block' : 'none';
+      document.getElementById('wrap-cv-d').style.display = showD ? 'block' : 'none';
+
+      drawBeamSchematic(res);
+      if (showN) drawDiagram('cv-n', 125, res, 'N', '#7c3aed', false);
+      drawDiagram('cv-v', 155, res, 'V', '#0284c7', false);
+      drawDiagram('cv-m', 175, res, 'M', '#e11d48', appState.syrianMomentDown);
+      if (showD) drawDiagram('cv-d', 140, res, 'd', '#059669', false);
+    }
+
+    function drawBeamSchematic(res) {
+      const { ctx, w, h } = prepCanvas('cv-beam', 190);
+      const isDark = document.body.classList.contains('dark');
+      const brandCss = 'rgb(' + activeBrandRGB.r + ',' + activeBrandRGB.g + ',' + activeBrandRGB.b + ')';
+      const ink = isDark ? '#f1f5f9' : '#0f172a';
+      const muted = isDark ? '#94a3b8' : '#475569';
+      const gridCol = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.22)';
+
+      ctx.clearRect(0, 0, w, h);
+      const xOf = x => PAD.l + (x / res.totalL) * (w - PAD.l - PAD.r);
+      const beamY = 98;
+
+      // Vertical node guide lines
+      res.mainX.forEach(mx => {
+        ctx.strokeStyle = gridCol;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(xOf(mx), 12); ctx.lineTo(xOf(mx), h - 10); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Draw loads above/on beam
+      appState.loads.forEach(ld => {
+        const sp = appState.spans[ld.spanIdx];
+        if (!sp) return;
+        const x0 = res.mainX[ld.spanIdx];
+
+        if (ld.type === 'udl' || ld.type === 'trap') {
+          const a = Math.max(0, Math.min(sp.L, Math.min(ld.a, ld.b)));
+          const b = Math.max(0, Math.min(sp.L, Math.max(ld.a, ld.b)));
+          if (b - a < 1e-5) return;
+          const x1 = xOf(x0 + a), x2 = xOf(x0 + b);
+          const q1 = ld.q1, q2 = (ld.type === 'udl') ? ld.q1 : ld.q2;
+          const maxQ = Math.max(Math.abs(q1), Math.abs(q2), 1);
+          const h1 = (q1 / maxQ) * 34;
+          const h2 = (q2 / maxQ) * 34;
+
+          ctx.fillStyle = 'rgba(225, 29, 72, 0.14)';
+          ctx.strokeStyle = '#e11d48';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x1, beamY - 5);
+          ctx.lineTo(x1, beamY - 5 - h1);
+          ctx.lineTo(x2, beamY - 5 - h2);
+          ctx.lineTo(x2, beamY - 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Arrows inside distributed load
+          const nArr = Math.max(3, Math.round((x2 - x1) / 22));
+          for (let k = 0; k <= nArr; k++) {
+            const t = k / nArr;
+            const ax = x1 + (x2 - x1) * t;
+            const ah = h1 + (h2 - h1) * t;
+            if (Math.abs(ah) < 4) continue;
+            ctx.beginPath();
+            ctx.moveTo(ax, beamY - 5 - ah);
+            ctx.lineTo(ax, beamY - 6);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(ax - 3, beamY - 11);
+            ctx.lineTo(ax, beamY - 6);
+            ctx.lineTo(ax + 3, beamY - 11);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#e11d48';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          const lbl = (ld.type === 'udl') ? fmt(q1, 1) + ' kN/m' : fmt(q1, 1) + ' → ' + fmt(q2, 1);
+          ctx.fillText(lbl, (x1 + x2) / 2, beamY - 12 - Math.max(h1, h2, 0));
+        } else if (ld.type === 'point') {
+          const ax = xOf(x0 + Math.max(0, Math.min(sp.L, ld.a)));
+          ctx.strokeStyle = '#d97706';
+          ctx.fillStyle = '#d97706';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(ax, beamY - 56); ctx.lineTo(ax, beamY - 6); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ax - 5, beamY - 15); ctx.lineTo(ax, beamY - 6); ctx.lineTo(ax + 5, beamY - 15); ctx.fill();
+          ctx.font = 'bold 11.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(fmt(ld.P, 1) + ' kN', ax, beamY - 62);
+        } else if (ld.type === 'inclined') {
+          const ax = xOf(x0 + Math.max(0, Math.min(sp.L, ld.a)));
+          const rad = (ld.ang * Math.PI) / 180;
+          const dx = -Math.cos(rad) * 46, dy = -Math.sin(rad) * 46;
+          ctx.strokeStyle = '#7c3aed';
+          ctx.fillStyle = '#7c3aed';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(ax + dx, beamY - 6 + dy); ctx.lineTo(ax, beamY - 6); ctx.stroke();
+          ctx.beginPath(); ctx.arc(ax, beamY - 6, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(fmt(ld.P, 1) + 'kN (' + ld.ang + '°)', ax + dx * 0.6, beamY - 14 + dy);
+        } else if (ld.type === 'axial') {
+          const ax = xOf(x0 + Math.max(0, Math.min(sp.L, ld.a)));
+          const dir = ld.P >= 0 ? 1 : -1;
+          ctx.strokeStyle = '#7c3aed';
+          ctx.fillStyle = '#7c3aed';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(ax - dir * 32, beamY); ctx.lineTo(ax, beamY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ax - dir * 8, beamY - 5); ctx.lineTo(ax, beamY); ctx.lineTo(ax - dir * 8, beamY + 5); ctx.fill();
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Px=' + fmt(ld.P, 1), ax - dir * 16, beamY - 10);
+        } else if (ld.type === 'moment') {
+          const ax = xOf(x0 + Math.max(0, Math.min(sp.L, ld.a)));
+          ctx.strokeStyle = '#0284c7';
+          ctx.fillStyle = '#0284c7';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(ax, beamY, 17, -Math.PI * 0.85, Math.PI * 0.35);
+          ctx.stroke();
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('M=' + fmt(ld.M0, 1) + (ld.M0 >= 0 ? '↻' : '↺'), ax, beamY - 22);
+        }
+      });
+
+      // Draw Beam Bar
+      ctx.strokeStyle = brandCss;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), beamY);
+      ctx.lineTo(xOf(res.totalL), beamY);
+      ctx.stroke();
+
+      // Span length labels
+      appState.spans.forEach((sp, i) => {
+        const xm = xOf((res.mainX[i] + res.mainX[i + 1]) / 2);
+        ctx.fillStyle = muted;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('L' + (i + 1) + ' = ' + fmt(sp.L, 2) + ' m', xm, beamY + 24);
+      });
+
+      // Draw Supports, Hinges, Settlement Indicators & Reactions
+      res.reactions.forEach((r, i) => {
+        const x = xOf(r.x);
+        const ndCfg = appState.nodes[i];
+
+        // Internal Hinge circle
+        if (ndCfg.hinge) {
+          ctx.beginPath();
+          ctx.arc(x, beamY, 6, 0, Math.PI * 2);
+          ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = '#e11d48';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        }
+
+        // Support Symbols
+        ctx.strokeStyle = ink;
+        ctx.fillStyle = brandCss;
+        ctx.lineWidth = 2;
+        if (r.type === 'pinned') {
+          ctx.beginPath();
+          ctx.moveTo(x, beamY + 4);
+          ctx.lineTo(x - 10, beamY + 20);
+          ctx.lineTo(x + 10, beamY + 20);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (r.type === 'roller') {
+          ctx.beginPath();
+          ctx.moveTo(x, beamY + 4);
+          ctx.lineTo(x - 9, beamY + 17);
+          ctx.lineTo(x + 9, beamY + 17);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath(); ctx.arc(x - 5, beamY + 21, 3, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x + 5, beamY + 21, 3, 0, Math.PI * 2); ctx.stroke();
+        } else if (r.type === 'fixed') {
+          ctx.fillStyle = ink;
+          ctx.fillRect(x - 4, beamY - 18, 8, 36);
+        }
+
+        // Node Letter
+        ctx.fillStyle = ink;
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(r.letter, x, beamY + 38);
+
+        // Reaction value
+        if (r.type !== 'free') {
+          ctx.fillStyle = '#15803d';
+          if (isDark) ctx.fillStyle = '#4ade80';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('Ry=' + fmt(r.Ry, 1), x, beamY + 53);
+        }
+
+        // Settlement badge if dy != 0
+        if (Math.abs(r.dy) > 1e-6) {
+          ctx.fillStyle = r.dy < 0 ? '#dc2626' : '#059669';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('Δ=' + (r.dy > 0 ? '+' : '') + fmt(r.dy, 1) + 'mm', x, beamY + 68);
+        }
+      });
+
+      // Probe Crosshair
+      if (appState.probeX !== null) {
+        const px = xOf(appState.probeX);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(px, 6); ctx.lineTo(px, h - 6); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    function drawDiagram(canvasId, cssH, res, field, colorHex, invertY) {
+      const { ctx, w, h } = prepCanvas(canvasId, cssH);
+      const isDark = document.body.classList.contains('dark');
+      const axisCol = isDark ? 'rgba(148,163,184,0.38)' : 'rgba(15,23,42,0.32)';
+      const gridCol = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.22)';
+      const txtCol = isDark ? '#f1f5f9' : '#0f172a';
+
+      ctx.clearRect(0, 0, w, h);
+      const xOf = x => PAD.l + (x / res.totalL) * (w - PAD.l - PAD.r);
+      const midY = h / 2;
+      const amp = (h / 2) - 24;
+
+      let maxAbs = 0;
+      res.samples.forEach(p => { if (Math.abs(p[field]) > maxAbs) maxAbs = Math.abs(p[field]); });
+      const scale = maxAbs > 1e-6 ? amp / maxAbs : 0;
+      const yOf = val => invertY ? (midY + val * scale) : (midY - val * scale);
+
+      // Vertical node guides
+      res.mainX.forEach(mx => {
+        ctx.strokeStyle = gridCol;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(xOf(mx), 8); ctx.lineTo(xOf(mx), h - 8); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Zero baseline
+      ctx.strokeStyle = axisCol;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(xOf(0), midY); ctx.lineTo(xOf(res.totalL), midY); ctx.stroke();
+
+      // Smooth vertical gradient shaded polygon
+      ctx.beginPath();
+      ctx.moveTo(xOf(res.samples[0].x), midY);
+      res.samples.forEach(p => ctx.lineTo(xOf(p.x), yOf(p[field])));
+      ctx.lineTo(xOf(res.samples[res.samples.length - 1].x), midY);
+      ctx.closePath();
+      const gradFill = ctx.createLinearGradient(0, 12, 0, h - 12);
+      gradFill.addColorStop(0, colorHex + '42');
+      gradFill.addColorStop(0.5, colorHex + '12');
+      gradFill.addColorStop(1, colorHex + '42');
+      ctx.fillStyle = gradFill;
+      ctx.fill();
+
+      // Main curve with subtle glow
+      ctx.save();
+      ctx.shadowColor = colorHex + '55';
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      res.samples.forEach((p, idx) => {
+        const px = xOf(p.x), py = yOf(p[field]);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = colorHex;
+      ctx.lineWidth = 2.6;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.restore();
+
+      // Peak value labels (global max & min)
+      if (maxAbs > 1e-5) {
+        let pMax = res.samples[0], pMin = res.samples[0];
+        res.samples.forEach(p => {
+          if (p[field] > pMax[field]) pMax = p;
+          if (p[field] < pMin[field]) pMin = p;
+        });
+
+        const drawTag = (pt) => {
+          if (Math.abs(pt[field]) < 1e-4) return;
+          const px = xOf(pt.x), py = yOf(pt[field]);
+          ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fillStyle = colorHex; ctx.fill();
+          ctx.fillStyle = txtCol;
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = px < PAD.l + 30 ? 'left' : (px > w - PAD.r - 30 ? 'right' : 'center');
+          const yOff = py < midY ? -8 : 15;
+          ctx.fillText(fmt(pt[field], 2), px, Math.max(14, Math.min(h - 6, py + yOff)));
+        };
+        drawTag(pMax);
+        if (Math.abs(pMin[field] - pMax[field]) > 1e-4) drawTag(pMin);
+      }
+
+      // Probe crosshair & dot
+      if (appState.probeX !== null) {
+        const px = xOf(appState.probeX);
+        const pSample = getSampleAtX(res.samples, appState.probeX);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(px, 6); ctx.lineTo(px, h - 6); ctx.stroke();
+        ctx.setLineDash([]);
+        if (pSample) {
+          const py = yOf(pSample[field]);
+          ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#f59e0b'; ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+      }
+    }
+
+    function getSampleAtX(samples, x) {
+      if (!samples || !samples.length) return null;
+      let best = samples[0], bestDist = Math.abs(samples[0].x - x);
+      for (let i = 1; i < samples.length; i++) {
+        const d = Math.abs(samples[i].x - x);
+        if (d < bestDist) { bestDist = d; best = samples[i]; }
+      }
+      return best;
+    }
+
+    function handleProbe(clientX, targetEl) {
+      if (!appState.result) return;
+      const rect = targetEl.getBoundingClientRect();
+      const relX = clientX - rect.left;
+      const plotW = rect.width - PAD.l - PAD.r;
+      const t = Math.max(0, Math.min(1, (relX - PAD.l) / plotW));
+      const x = t * appState.result.totalL;
+      appState.probeX = x;
+      const p = getSampleAtX(appState.result.samples, x);
+      if (p) {
+        document.getElementById('probe-vals').innerHTML = `
+          <span class="probe-pill">x = ${fmt(p.x, 2)} m</span>
+          <span class="probe-pill">M = ${fmt(p.M, 2)} kN·m</span>
+          <span class="probe-pill">V = ${fmt(p.V, 2)} kN</span>
+          <span class="probe-pill">N = ${fmt(p.N, 2)} kN</span>
+          <span class="probe-pill">δ = ${fmt(p.d, 2)} mm</span>
+        `;
+      }
+      renderAllCanvases();
+    }
+
+    function bindCanvasEvents() {
+      const stack = document.getElementById('canvas-stack');
+      stack.addEventListener('mousemove', e => {
+        if (e.target.tagName === 'CANVAS') handleProbe(e.clientX, e.target);
+      });
+      stack.addEventListener('mouseleave', () => {
+        appState.probeX = null;
+        renderAllCanvases();
+      });
+      stack.addEventListener('touchstart', e => {
+        if (e.target.tagName === 'CANVAS' && e.touches.length) handleProbe(e.touches[0].clientX, e.target);
+      }, { passive: true });
+      stack.addEventListener('touchmove', e => {
+        if (e.target.tagName === 'CANVAS' && e.touches.length) handleProbe(e.touches[0].clientX, e.target);
+      }, { passive: true });
+    }
+
+    /* =========================================================================
+       7. PRESET EXAMPLES
+       ========================================================================= */
+    function loadPreset(name, btn) {
+      document.querySelectorAll('.presets-bar .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      document.getElementById('inp-E').value = 25;
+      document.getElementById('sec-b').value = 30;
+      document.getElementById('sec-h').value = 60;
+      document.getElementById('inp-I').value = 540000;
+      document.getElementById('inp-A').value = 1800;
+
+      if (name === 'continuous') {
+        appState.spans = [{ L: 5, kI: 1 }, { L: 6, kI: 1 }, { L: 2, kI: 1 }];
+        appState.nodes = [
+          { type: 'pinned', dy: 0, hinge: false },
+          { type: 'roller', dy: 0, hinge: false },
+          { type: 'roller', dy: 0, hinge: false },
+          { type: 'free',   dy: 0, hinge: false }
+        ];
+        appState.loads = [
+          { spanIdx: 0, type: 'udl',   q1: 24, q2: 24, a: 0, b: 5, P: 0, ang: 90, M0: 0 },
+          { spanIdx: 1, type: 'udl',   q1: 30, q2: 30, a: 0, b: 6, P: 0, ang: 90, M0: 0 },
+          { spanIdx: 1, type: 'point', q1: 0,  q2: 0,  a: 3, b: 3, P: 60, ang: 90, M0: 0 },
+          { spanIdx: 2, type: 'udl',   q1: 20, q2: 20, a: 0, b: 2, P: 0, ang: 90, M0: 0 }
+        ];
+      } else if (name === 'settlement') {
+        appState.spans = [{ L: 6, kI: 1 }, { L: 6, kI: 1 }];
+        appState.nodes = [
+          { type: 'pinned', dy: 0,   hinge: false },
+          { type: 'roller', dy: -15, hinge: false },
+          { type: 'roller', dy: 0,   hinge: false }
+        ];
+        appState.loads = [
+          { spanIdx: 0, type: 'udl', q1: 20, q2: 20, a: 0, b: 6, P: 0, ang: 90, M0: 0 },
+          { spanIdx: 1, type: 'udl', q1: 20, q2: 20, a: 0, b: 6, P: 0, ang: 90, M0: 0 }
+        ];
+        showToast('تم تحميل مثال هبوط المسند الأوسط (Δy = −15 mm)');
+      } else if (name === 'inclined') {
+        appState.spans = [{ L: 6, kI: 1 }];
+        appState.nodes = [
+          { type: 'pinned', dy: 0, hinge: false },
+          { type: 'roller', dy: 0, hinge: false }
+        ];
+        appState.loads = [
+          { spanIdx: 0, type: 'trap',     q1: 0, q2: 30, a: 0, b: 6, P: 0,  ang: 90, M0: 0 },
+          { spanIdx: 0, type: 'inclined', q1: 0, q2: 0,  a: 2, b: 2, P: 80, ang: 60, M0: 0 }
+        ];
+      } else if (name === 'gerber') {
+        appState.spans = [{ L: 4, kI: 1 }, { L: 2, kI: 1 }, { L: 5, kI: 1 }];
+        appState.nodes = [
+          { type: 'fixed',  dy: 0, hinge: false },
+          { type: 'free',   dy: 0, hinge: true  },
+          { type: 'roller', dy: 0, hinge: false },
+          { type: 'roller', dy: 0, hinge: false }
+        ];
+        appState.loads = [
+          { spanIdx: 0, type: 'udl',   q1: 18, q2: 18, a: 0, b: 4, P: 0,  ang: 90, M0: 0 },
+          { spanIdx: 1, type: 'point', q1: 0,  q2: 0,  a: 1, b: 1, P: 45, ang: 90, M0: 0 },
+          { spanIdx: 2, type: 'udl',   q1: 25, q2: 25, a: 0, b: 5, P: 0,  ang: 90, M0: 0 }
+        ];
+      } else if (name === 'cantilever') {
+        appState.spans = [{ L: 4.5, kI: 1 }];
+        appState.nodes = [
+          { type: 'fixed', dy: 0, hinge: false },
+          { type: 'free',  dy: 0, hinge: false }
+        ];
+        appState.loads = [
+          { spanIdx: 0, type: 'udl',    q1: 15, q2: 15, a: 0,   b: 4.5, P: 0, ang: 90, M0: 0 },
+          { spanIdx: 0, type: 'moment', q1: 0,  q2: 0,  a: 4.5, b: 4.5, P: 0, ang: 90, M0: 40 }
+        ];
+      }
+
+      renderAllUI();
+      solveAndRender();
+    }
+
+    window.addEventListener('resize', renderAllCanvases);
+    window.onload = function () {
+      initParentThemeObserver();
+      bindCanvasEvents();
+      loadPreset('continuous', document.querySelector('.presets-bar .chip'));
+    };
+  </script>
+</body>
+</html>
