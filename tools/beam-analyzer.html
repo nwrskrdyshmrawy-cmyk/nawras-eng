@@ -180,8 +180,13 @@
       gap: 16px;
       align-items: start;
     }
+    .inputs-col,
+    .results-col {
+      min-width: 0;
+      max-width: 100%;
+    }
     @media (max-width: 1060px) {
-      .layout-grid { grid-template-columns: 1fr; }
+      .layout-grid { grid-template-columns: minmax(0, 1fr); }
     }
 
     /* ============ CARDS & INPUT TABS ============ */
@@ -476,9 +481,45 @@
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 640px) {
-      .app-wrap { padding: 10px 10px 28px; }
-      .hero-bar { padding: 14px 14px; }
-      .field-row.three { grid-template-columns: repeat(2, 1fr); }
+      .app-wrap { padding: 6px 6px 24px; }
+      .hero-bar { padding: 12px 14px; border-radius: 16px; margin-bottom: 10px; gap: 10px; }
+      .hero-title h1 { font-size: 16px; }
+      .hero-title p { font-size: 11.5px; }
+      .hero-badge { font-size: 10px; padding: 2px 9px; }
+      .presets-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 8px 10px;
+        gap: 6px;
+        border-radius: 14px;
+        margin-bottom: 10px;
+      }
+      .presets-bar .presets-label,
+      .presets-bar .chip { flex-shrink: 0; font-size: 11.5px; padding: 5px 10px; }
+      .card { padding: 10px 10px; border-radius: 15px; margin-bottom: 10px; }
+      .diag-box { padding: 6px 4px 4px; border-radius: 12px; }
+      .diag-head { font-size: 11px; flex-wrap: wrap; gap: 4px; }
+      .diag-tag { font-size: 10px; padding: 1px 7px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+      .kpi { padding: 9px 10px; border-radius: 12px; }
+      .kpi .k-lbl { font-size: 10.5px; }
+      .kpi .k-val { font-size: 14px; }
+      .kpi .k-sub { font-size: 10px; }
+      .probe-bar {
+        position: static;
+        padding: 8px 10px;
+        border-radius: 12px;
+        font-size: 11.5px;
+        gap: 6px;
+      }
+      .probe-vals { gap: 5px; }
+      .probe-pill { font-size: 11px; padding: 2px 7px; }
+      .tab-btn { font-size: 11.5px; padding: 8px 4px; }
+      .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .field-row.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .field input, .field select { padding: 7px 8px; font-size: 12.5px; min-width: 0; }
+      th, td { padding: 6px 6px; font-size: 11.5px; }
     }
 
     /* ============ ULTRA-PREMIUM UI & ANIMATION UPGRADE (V6.0) ============ */
@@ -1822,12 +1863,17 @@
     /* =========================================================================
        6. HIGH-DPI CANVAS RENDERING ENGINE (SYNCHRONIZED DIAGRAMS + PROBE)
        ========================================================================= */
-    const PAD = { l: 48, r: 48 };
+    function getCanvasPad(w) {
+      const p = w < 460 ? 22 : 48;
+      return { l: p, r: p };
+    }
 
     function prepCanvas(id, cssH) {
       const cv = document.getElementById(id);
+      if (!cv) return null;
       const rect = cv.getBoundingClientRect();
-      const w = Math.max(280, rect.width);
+      const w = Math.floor(rect.width);
+      if (w < 40) return null;
       const dpr = window.devicePixelRatio || 1;
       cv.width = Math.round(w * dpr);
       cv.height = Math.round(cssH * dpr);
@@ -1845,15 +1891,20 @@
       document.getElementById('wrap-cv-n').style.display = showN ? 'block' : 'none';
       document.getElementById('wrap-cv-d').style.display = showD ? 'block' : 'none';
 
-      drawBeamSchematic(res);
-      if (showN) drawDiagram('cv-n', 125, res, 'N', '#7c3aed', false);
-      drawDiagram('cv-v', 155, res, 'V', '#0284c7', false);
-      drawDiagram('cv-m', 175, res, 'M', '#e11d48', appState.syrianMomentDown);
-      if (showD) drawDiagram('cv-d', 140, res, 'd', '#059669', false);
+      const isMobile = window.innerWidth < 520;
+      drawBeamSchematic(res, isMobile ? 165 : 190);
+      if (showN) drawDiagram('cv-n', isMobile ? 105 : 125, res, 'N', '#7c3aed', false);
+      drawDiagram('cv-v', isMobile ? 130 : 155, res, 'V', '#0284c7', false);
+      drawDiagram('cv-m', isMobile ? 145 : 175, res, 'M', '#e11d48', appState.syrianMomentDown);
+      if (showD) drawDiagram('cv-d', isMobile ? 115 : 140, res, 'd', '#059669', false);
     }
 
-    function drawBeamSchematic(res) {
-      const { ctx, w, h } = prepCanvas('cv-beam', 190);
+    function drawBeamSchematic(res, cssH) {
+      const prep = prepCanvas('cv-beam', cssH || 190);
+      if (!prep) return;
+      const { ctx, w, h } = prep;
+      const pad = getCanvasPad(w);
+      const isCompact = w < 420;
       const isDark = document.body.classList.contains('dark');
       const brandCss = 'rgb(' + activeBrandRGB.r + ',' + activeBrandRGB.g + ',' + activeBrandRGB.b + ')';
       const ink = isDark ? '#f1f5f9' : '#0f172a';
@@ -1861,8 +1912,8 @@
       const gridCol = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.22)';
 
       ctx.clearRect(0, 0, w, h);
-      const xOf = x => PAD.l + (x / res.totalL) * (w - PAD.l - PAD.r);
-      const beamY = 98;
+      const xOf = x => pad.l + (x / res.totalL) * (w - pad.l - pad.r);
+      const beamY = Math.round(h * 0.52);
 
       // Vertical node guide lines
       res.mainX.forEach(mx => {
@@ -1919,7 +1970,7 @@
           }
 
           ctx.fillStyle = '#e11d48';
-          ctx.font = 'bold 11px sans-serif';
+          ctx.font = isCompact ? 'bold 9.5px sans-serif' : 'bold 11px sans-serif';
           ctx.textAlign = 'center';
           const lbl = (ld.type === 'udl') ? fmt(q1, 1) + ' kN/m' : fmt(q1, 1) + ' → ' + fmt(q2, 1);
           ctx.fillText(lbl, (x1 + x2) / 2, beamY - 12 - Math.max(h1, h2, 0));
@@ -2033,23 +2084,23 @@
 
         // Node Letter
         ctx.fillStyle = ink;
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = isCompact ? 'bold 10.5px sans-serif' : 'bold 12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(r.letter, x, beamY + 38);
+        ctx.fillText(r.letter, x, beamY + 36);
 
         // Reaction value
         if (r.type !== 'free') {
           ctx.fillStyle = '#15803d';
           if (isDark) ctx.fillStyle = '#4ade80';
-          ctx.font = 'bold 11px sans-serif';
-          ctx.fillText('Ry=' + fmt(r.Ry, 1), x, beamY + 53);
+          ctx.font = isCompact ? 'bold 9.5px sans-serif' : 'bold 11px sans-serif';
+          ctx.fillText('Ry=' + fmt(r.Ry, 1), x, beamY + 50);
         }
 
         // Settlement badge if dy != 0
         if (Math.abs(r.dy) > 1e-6) {
           ctx.fillStyle = r.dy < 0 ? '#dc2626' : '#059669';
-          ctx.font = 'bold 11px sans-serif';
-          ctx.fillText('Δ=' + (r.dy > 0 ? '+' : '') + fmt(r.dy, 1) + 'mm', x, beamY + 68);
+          ctx.font = isCompact ? 'bold 9.5px sans-serif' : 'bold 11px sans-serif';
+          ctx.fillText('Δ=' + (r.dy > 0 ? '+' : '') + fmt(r.dy, 1) + 'mm', x, beamY + 63);
         }
       });
 
@@ -2065,16 +2116,20 @@
     }
 
     function drawDiagram(canvasId, cssH, res, field, colorHex, invertY) {
-      const { ctx, w, h } = prepCanvas(canvasId, cssH);
+      const prep = prepCanvas(canvasId, cssH);
+      if (!prep) return;
+      const { ctx, w, h } = prep;
+      const pad = getCanvasPad(w);
+      const isCompact = w < 420;
       const isDark = document.body.classList.contains('dark');
       const axisCol = isDark ? 'rgba(148,163,184,0.38)' : 'rgba(15,23,42,0.32)';
       const gridCol = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.22)';
       const txtCol = isDark ? '#f1f5f9' : '#0f172a';
 
       ctx.clearRect(0, 0, w, h);
-      const xOf = x => PAD.l + (x / res.totalL) * (w - PAD.l - PAD.r);
+      const xOf = x => pad.l + (x / res.totalL) * (w - pad.l - pad.r);
       const midY = h / 2;
-      const amp = (h / 2) - 24;
+      const amp = (h / 2) - 22;
 
       let maxAbs = 0;
       res.samples.forEach(p => { if (Math.abs(p[field]) > maxAbs) maxAbs = Math.abs(p[field]); });
@@ -2134,13 +2189,13 @@
         const drawTag = (pt) => {
           if (Math.abs(pt[field]) < 1e-4) return;
           const px = xOf(pt.x), py = yOf(pt[field]);
-          ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2);
           ctx.fillStyle = colorHex; ctx.fill();
           ctx.fillStyle = txtCol;
-          ctx.font = 'bold 11px sans-serif';
-          ctx.textAlign = px < PAD.l + 30 ? 'left' : (px > w - PAD.r - 30 ? 'right' : 'center');
-          const yOff = py < midY ? -8 : 15;
-          ctx.fillText(fmt(pt[field], 2), px, Math.max(14, Math.min(h - 6, py + yOff)));
+          ctx.font = isCompact ? 'bold 9.5px sans-serif' : 'bold 11px sans-serif';
+          ctx.textAlign = px < pad.l + 24 ? 'left' : (px > w - pad.r - 24 ? 'right' : 'center');
+          const yOff = py < midY ? -8 : 14;
+          ctx.fillText(fmt(pt[field], 2), px, Math.max(13, Math.min(h - 5, py + yOff)));
         };
         drawTag(pMax);
         if (Math.abs(pMin[field] - pMax[field]) > 1e-4) drawTag(pMin);
@@ -2177,9 +2232,10 @@
     function handleProbe(clientX, targetEl) {
       if (!appState.result) return;
       const rect = targetEl.getBoundingClientRect();
+      const pad = getCanvasPad(rect.width);
       const relX = clientX - rect.left;
-      const plotW = rect.width - PAD.l - PAD.r;
-      const t = Math.max(0, Math.min(1, (relX - PAD.l) / plotW));
+      const plotW = Math.max(10, rect.width - pad.l - pad.r);
+      const t = Math.max(0, Math.min(1, (relX - pad.l) / plotW));
       const x = t * appState.result.totalL;
       appState.probeX = x;
       const p = getSampleAtX(appState.result.samples, x);
@@ -2295,6 +2351,12 @@
       initParentThemeObserver();
       bindCanvasEvents();
       loadPreset('continuous', document.querySelector('.presets-bar .chip'));
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => renderAllCanvases());
+        const stack = document.getElementById('canvas-stack');
+        if (stack) ro.observe(stack);
+      }
+      setTimeout(renderAllCanvases, 250);
     };
   </script>
 </body>
