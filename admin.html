@@ -1,1 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0f5c52" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="إدارة منصة م. نورس" />
+  <title>لوحة إدارة منصة المهندس نورس كرديش — Admin</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-solid: #ffffff;
+      --surface-soft: #f8fafc;
+      --brand: #0f5c52;
+      --brand-dark: #0a423b;
+      --brand-darker: #062924;
+      --brand-soft: rgba(15, 92, 82, 0.11);
+      --brand-glow: rgba(15, 92, 82, 0.28);
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: rgba(148, 163, 184, 0.28);
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #dc2626;
+      --bad-bg: #fee2e2;
+      --wa: #16a34a;
+      --radius: 18px;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
 
+    body.dark {
+      --bg: #070d16;
+      --surface: rgba(17, 27, 42, 0.90);
+      --surface-solid: #111b2a;
+      --surface-soft: #0c1522;
+      --brand-soft: rgba(255, 255, 255, 0.10);
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --ok: #4ade80;
+      --ok-bg: rgba(21, 128, 61, 0.22);
+      --warn: #fbbf24;
+      --warn-bg: rgba(180, 83, 9, 0.25);
+      --bad: #f87171;
+      --bad-bg: rgba(185, 28, 28, 0.25);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.46);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(680px circle at 12% 10%, var(--brand-soft), transparent 60%),
+        radial-gradient(600px circle at 88% 90%, var(--brand-soft), transparent 60%),
+        linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+    }
+
+    /* ============ LOGIN LOCK SCREEN ============ */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--brand-dark) 0%, #06121c 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface-solid);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .login-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-darker) 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 14px;
+      box-shadow: 0 12px 28px var(--brand-glow);
+    }
+    .login-card h1 { text-align: center; font-size: 20px; font-weight: 900; color: var(--brand); }
+    body.dark .login-card h1 { color: #ffffff; }
+    .login-card p { text-align: center; font-size: 12.5px; color: var(--muted); margin: 4px 0 18px; }
+
+    /* ============ MAIN SHELL ============ */
+    #app-shell { display: none; position: relative; z-index: 1; min-height: 100vh; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tb-brand { display: flex; align-items: center; gap: 10px; }
+    .tb-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-darker) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .tb-brand h2 { font-size: 15px; font-weight: 900; color: var(--brand); line-height: 1.25; }
+    body.dark .tb-brand h2 { color: #f8fafc; }
+    .tb-brand span { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px 14px 90px;
+    }
+
+    /* ============ NAVIGATION TABS ============ */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .nav-tab:hover:not(.active) { background: var(--brand-soft); color: var(--brand); }
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px var(--brand-glow);
+    }
+
+    .pane { display: none; }
+    .pane.active { display: block; animation: popIn 0.3s ease; }
+
+    /* ============ CARDS, FORMS, BUTTONS ============ */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-head h3 { font-size: 15.5px; font-weight: 900; color: var(--brand); }
+    body.dark .card-head h3 { color: #f8fafc; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 800; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    .btn {
+      padding: 9px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .btn:hover { transform: translateY(-1.5px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.10); border-color: var(--brand); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-brand { background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%); color: #fff; border-color: transparent; box-shadow: 0 6px 16px var(--brand-glow); }
+    .btn-brand:hover { filter: brightness(1.07); color: #fff; }
+    .btn-ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+    .btn-warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+    .btn-bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+    .btn-wa { background: #16a34a; color: #fff; border-color: transparent; }
+    .btn-sm { padding: 5px 10px; font-size: 11.8px; border-radius: 8px; }
+    .btn-full { width: 100%; padding: 12px; font-size: 14px; }
+
+    /* ============ KPI BOXES ============ */
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3.5px solid var(--brand);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .k-lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .kpi .k-val { font-size: 24px; font-weight: 900; color: var(--brand); margin-top: 4px; }
+    body.dark .kpi .k-val { color: #ffffff; }
+    .kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ============ MODE SWITCHER BANNER ============ */
+    .mode-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      color: #ffffff;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+    }
+    .mode-banner.free { background: linear-gradient(135deg, #15803d 0%, #0f5c52 100%); }
+    .mode-banner.locked { background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%); }
+    .mode-banner h3 { font-size: 17px; font-weight: 900; }
+    .mode-banner p { font-size: 12.5px; opacity: 0.9; margin-top: 3px; }
+
+    /* ============ TABLES & BADGES ============ */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    th { background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%); color: #fff; font-weight: 800; }
+    tbody tr:hover td { background: var(--brand-soft); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.2px;
+      font-weight: 800;
+    }
+    .b-ok { background: var(--ok-bg); color: var(--ok); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-bad { background: var(--bad-bg); color: var(--bad); }
+
+    .actions-cell { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: nowrap; }
+
+    /* ============ CUSTOM CONFIRM MODAL (NO alert/confirm) ============ */
+    #modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(5, 10, 20, 0.62);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #modal-overlay.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface-solid);
+      border-radius: 20px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.4);
+      animation: popIn 0.25s ease;
+    }
+    .modal-box h4 { font-size: 16px; font-weight: 900; margin-bottom: 8px; }
+    .modal-box p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+    /* ============ TOAST ============ */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      z-index: 1000;
+      background: var(--brand-darker);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .upload-drop {
+      border: 2px dashed var(--brand);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      background: var(--brand-soft);
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .upload-drop input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <div id="toast"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="modal-overlay">
+    <div class="modal-box">
+      <h4 id="modal-title">تأكيد الإجراء</h4>
+      <p id="modal-msg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">إلغاء</button>
+        <button type="button" class="btn btn-brand" id="modal-confirm-btn">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. LOGIN SCREEN ==================== -->
+  <section id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">🛡️</div>
+      <h1>لوحة إدارة منصة م. نورس كرديش</h1>
+      <p>تطبيق الأدمن الخاص — التحكم بالمستخدمين، الأكواد، والملفات</p>
+
+      <div class="field">
+        <label>رابط سيرفر Google Apps Script (Web App URL)</label>
+        <input type="url" id="inp-script-url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div class="field">
+        <label>رمز الأدمن السري (Admin PIN)</label>
+        <input type="password" id="inp-pin" dir="ltr" placeholder="الافتراضي: 2026" onkeydown="if(event.key==='Enter') doAdminLogin();" />
+      </div>
+
+      <div id="login-err" style="display:none;color:var(--bad);background:var(--bad-bg);padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:800;margin-bottom:12px;"></div>
+
+      <button type="button" class="btn btn-brand btn-full" id="btn-login" onclick="doAdminLogin()">🔐 دخول إلى لوحة الإدارة</button>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ADMIN DASHBOARD SHELL ==================== -->
+  <div id="app-shell">
+    <header class="topbar">
+      <div class="tb-brand">
+        <div class="tb-badge">NK</div>
+        <div>
+          <h2>إدارة منصة م. نورس كرديش</h2>
+          <span id="last-sync-lbl">متصل بقاعدة البيانات السحابية</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:7px;align-items:center;">
+        <button type="button" class="btn btn-sm btn-brand" onclick="loadDashboard(true)">🔄 تحديث</button>
+        <button type="button" class="btn btn-sm" onclick="toggleDark()">🌙</button>
+        <button type="button" class="btn btn-sm btn-bad" onclick="logoutAdmin()">🚪 خروج</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs">
+        <button type="button" class="nav-tab active" onclick="switchTab('overview', this)">🎛️ التحكم والإعدادات</button>
+        <button type="button" class="nav-tab" onclick="switchTab('users', this)">👥 المسجلين (<span id="cnt-users">0</span>)</button>
+        <button type="button" class="nav-tab" onclick="switchTab('codes', this)">🔑 أكواد التفعيل (<span id="cnt-codes">0</span>)</button>
+        <button type="button" class="nav-tab" onclick="switchTab('lectures', this)">📚 المحاضرات و PDF (<span id="cnt-lecs">0</span>)</button>
+      </nav>
+
+      <!-- ==================== TAB 1: OVERVIEW & MODE ==================== -->
+      <section id="pane-overview" class="pane active">
+        <div id="mode-banner" class="mode-banner free">
+          <div>
+            <h3 id="mode-title">🟢 المنصة تعمل حالياً بالوضع المجاني (FREE)</h3>
+            <p id="mode-desc">يمكن لأي طالب أو مهندس الدخول مباشرة بالاسم ورقم الواتساب بدون كود تفعيل.</p>
+          </div>
+          <button type="button" class="btn" style="background:#ffffff;color:#0f172a;border:none;" id="btn-toggle-mode" onclick="confirmToggleMode()">
+            🔒 التبديل إلى الوضع المقفول بكود
+          </button>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:16px;" id="stats-grid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>📢 إعلان / تنبيه عاجل يظهر لكل المستخدمين</h3>
+            </div>
+            <div class="field">
+              <label>نص الإعلان (اتركه فارغاً لإخفاء شريط الإعلان من التطبيق)</label>
+              <textarea id="inp-announcement" rows="3" placeholder="مثال: تم رفع نوطة البيتون المسلح 2 وأداة محلّل الجوائز المستمرة الجديدة!"></textarea>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-brand" onclick="saveAnnouncement()">📣 حفظ ونشر الإعلان</button>
+              <button type="button" class="btn btn-bad" onclick="clearAnnouncement()">إخفاء الإعلان</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>🔐 أمان تطبيق الأدمن (تغيير الرمز السري)</h3>
+            </div>
+            <div class="field">
+              <label>رمز الأدمن الجديد (4 أرقام أو أكثر)</label>
+              <input type="password" id="inp-new-pin" dir="ltr" placeholder="أدخل الرمز الجديد..." />
+            </div>
+            <button type="button" class="btn btn-brand" onclick="changeAdminPin()">💾 تحديث الرمز السري</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: USERS & FORCE LOGOUT ==================== -->
+      <section id="pane-users" class="pane">
+        <div class="card">
+          <div class="card-head">
+            <h3>👥 قاعدة بيانات المسجلين والتحكم بالجلسات</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="search" id="search-users" placeholder="🔍 بحث بالاسم أو الرقم أو الكود..." oninput="renderUsers()" style="padding:7px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-soft);color:var(--ink);font-family:inherit;font-size:13px;min-width:220px;" />
+              <button type="button" class="btn btn-sm btn-ok" onclick="exportUsersCSV()">📊 تصدير Excel</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>الاسم الثلاثي</th>
+                  <th>الواتساب</th>
+                  <th>الجهاز</th>
+                  <th>الكود</th>
+                  <th>الحالة</th>
+                  <th>التحكم (إخراج / حظر / واتساب)</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ACTIVATION CODES ==================== -->
+      <section id="pane-codes" class="pane">
+        <div class="card">
+          <div class="card-head">
+            <h3>➕ إنشاء كلمة سر (كود تفعيل) جديد لطالب أو مهندس</h3>
+            <button type="button" class="btn btn-sm" onclick="generateRandomCode()">🎲 توليد كود عشوائي</button>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>الكود (كلمة السر)</label>
+              <input type="text" id="new-code-val" dir="ltr" placeholder="NAWRAS-2026-101" />
+            </div>
+            <div class="field">
+              <label>اسم الطالب / المهندس</label>
+              <input type="text" id="new-code-student" placeholder="الاسم الثلاثي" />
+            </div>
+            <div class="field">
+              <label>ملاحظات (اختياري)</label>
+              <input type="text" id="new-code-notes" placeholder="مثلاً: كورس إيتابس — دفعة 2026" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-brand" onclick="addActivationCode()">🔑 إنشاء الكود وحفظه</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>📋 قائمة أكواد التفعيل وبصمات الأجهزة</h3>
+            <input type="search" id="search-codes" placeholder="🔍 بحث بالكود أو اسم الطالب..." oninput="renderCodes()" style="padding:7px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-soft);color:var(--ink);font-family:inherit;font-size:13px;min-width:210px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الكود</th>
+                  <th>اسم الطالب</th>
+                  <th>الحالة</th>
+                  <th>الجوال</th>
+                  <th>اللابتوب</th>
+                  <th>ملاحظات</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="codes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: LECTURES & PDF UPLOAD ==================== -->
+      <section id="pane-lectures" class="pane">
+        <div class="grid-2">
+          <!-- Upload PDF directly to Google Drive -->
+          <div class="card">
+            <div class="card-head">
+              <h3>☁️ رفع ملف PDF مباشرة إلى Google Drive والتطبيق</h3>
+            </div>
+            <div class="field">
+              <label>اسم المادة / القسم</label>
+              <input type="text" id="pdf-subject" placeholder="مثلاً: بيتون مسلح 2 / زلازل / ETABS" />
+            </div>
+            <div class="field">
+              <label>عنوان المحاضرة أو النوطة</label>
+              <input type="text" id="pdf-title" placeholder="مثلاً: المحاضرة 3 — تصميم الجوائز المستمرة" />
+            </div>
+            <label class="upload-drop" for="pdf-file-input">
+              <input type="file" id="pdf-file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" onchange="onPdfSelected(this)" />
+              <div style="font-size:26px;margin-bottom:4px;">📄</div>
+              <div id="pdf-file-name" style="font-size:13px;font-weight:800;color:var(--brand);">اضغط هنا لاختيار ملف PDF من جهازك (حتى 15MB)</div>
+            </label>
+            <button type="button" class="btn btn-brand btn-full" id="btn-upload-pdf" onclick="uploadPdfToDrive()">🚀 رفع الملف ونشره فوراً</button>
+          </div>
+
+          <!-- Add external link -->
+          <div class="card">
+            <div class="card-head">
+              <h3>🔗 إضافة محاضرة أو فيديو عبر رابط جاهز</h3>
+            </div>
+            <div class="field">
+              <label>اسم المادة / القسم</label>
+              <input type="text" id="lnk-subject" placeholder="مثلاً: كورس ETABS / مقاومة مواد" />
+            </div>
+            <div class="field">
+              <label>عنوان المحاضرة / الفيديو</label>
+              <input type="text" id="lnk-title" placeholder="مثلاً: الدرس الأول — نمذجة الجدران القصية" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>النوع</label>
+                <select id="lnk-type">
+                  <option value="PDF">PDF / ملف</option>
+                  <option value="فيديو">فيديو يوتيوب</option>
+                  <option value="ملف Excel">ملف Excel</option>
+                  <option value="رابط">رابط خارجي</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>الرابط (URL)</label>
+                <input type="url" id="lnk-url" dir="ltr" placeholder="https://..." />
+              </div>
+            </div>
+            <button type="button" class="btn btn-brand btn-full" onclick="addLectureLink()">➕ إضافة الرابط للتطبيق</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>📚 المحاضرات والملفات المنشورة حالياً</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المادة</th>
+                  <th>العنوان</th>
+                  <th>النوع</th>
+                  <th>الرابط</th>
+                  <th>حذف</th>
+                </tr>
+              </thead>
+              <tbody id="lecs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       STATE & CONFIGURATION
+       ========================================================================= */
+    const STORAGE_URL = 'nk_admin_script_url';
+    const STORAGE_PIN = 'nk_admin_pin_session';
+
+    let SCRIPT_URL = localStorage.getItem(STORAGE_URL) || '';
+    let ADMIN_PIN = sessionStorage.getItem(STORAGE_PIN) || '';
+    let DB = { mode: 'FREE', announcement: '', stats: {}, users: [], codes: [], lectures: [] };
+    let modalCallback = null;
+
+    function esc(s) {
+      return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._tToast);
+      window._tToast = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function openConfirm(title, msg, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-msg').textContent = msg;
+      modalCallback = onConfirm;
+      document.getElementById('modal-overlay').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('open');
+      modalCallback = null;
+    }
+
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      const fn = modalCallback;
+      closeModal();
+      if (typeof fn === 'function') fn();
+    });
+
+    function toggleDark() {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('nk_admin_dark', document.body.classList.contains('dark') ? '1' : '0');
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('pane-' + id).classList.add('active');
+    }
+
+    /* =========================================================================
+       API HELPER (CORS-SAFE FOR GOOGLE APPS SCRIPT)
+       ========================================================================= */
+    async function apiCall(payload) {
+      const body = Object.assign({ pin: ADMIN_PIN }, payload);
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!data.ok && data.reason === 'WRONG_PIN') {
+        logoutAdmin();
+        throw new Error('رمز الأدمن السري غير صحيح');
+      }
+      return data;
+    }
+
+    /* =========================================================================
+       LOGIN & DASHBOARD LOADING
+       ========================================================================= */
+    async function doAdminLogin() {
+      const url = document.getElementById('inp-script-url').value.trim();
+      const pin = document.getElementById('inp-pin').value.trim();
+      const errEl = document.getElementById('login-err');
+      errEl.style.display = 'none';
+
+      if (!url || url.indexOf('script.google.com') < 0) {
+        errEl.textContent = 'يرجى إدخال رابط Google Apps Script Web App الصحيح';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (!pin) {
+        errEl.textContent = 'يرجى إدخال رمز الأدمن السري';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      SCRIPT_URL = url;
+      ADMIN_PIN = pin;
+      const btn = document.getElementById('btn-login');
+      btn.disabled = true;
+      btn.textContent = '⏳ جاري التحقق والاتصال...';
+
+      try {
+        const data = await apiCall({ action: 'admin_dashboard' });
+        if (!data.ok) throw new Error(data.message || 'فشل تسجيل الدخول');
+        localStorage.setItem(STORAGE_URL, SCRIPT_URL);
+        sessionStorage.setItem(STORAGE_PIN, ADMIN_PIN);
+        DB = data;
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app-shell').style.display = 'block';
+        renderAll();
+        showToast('✅ مرحباً يا هندسة! تم تحميل البيانات بنجاح');
+      } catch (e) {
+        errEl.textContent = '❌ ' + e.message;
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔐 دخول إلى لوحة الإدارة';
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(STORAGE_PIN);
+      ADMIN_PIN = '';
+      document.getElementById('app-shell').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('inp-pin').value = '';
+    }
+
+    async function loadDashboard(notify) {
+      try {
+        const data = await apiCall({ action: 'admin_dashboard' });
+        if (data.ok) {
+          DB = data;
+          renderAll();
+          document.getElementById('last-sync-lbl').textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-SY');
+          if (notify) showToast('🔄 تم تحديث البيانات من السيرفر');
+        }
+      } catch (e) {
+        showToast('❌ خطأ بالاتصال: ' + e.message);
+      }
+    }
+
+    /* =========================================================================
+       RENDER ALL SECTIONS
+       ========================================================================= */
+    function renderAll() {
+      renderOverview();
+      renderUsers();
+      renderCodes();
+      renderLectures();
+      document.getElementById('cnt-users').textContent = DB.users.length;
+      document.getElementById('cnt-codes').textContent = DB.codes.length;
+      document.getElementById('cnt-lecs').textContent = DB.lectures.length;
+    }
+
+    function renderOverview() {
+      const isFree = (DB.mode !== 'LOCKED');
+      const banner = document.getElementById('mode-banner');
+      banner.className = 'mode-banner ' + (isFree ? 'free' : 'locked');
+      document.getElementById('mode-title').textContent = isFree
+        ? '🟢 المنصة تعمل حالياً بالوضع المجاني (FREE)'
+        : '🔒 المنصة مقفولة حالياً بأكواد التفعيل (LOCKED)';
+      document.getElementById('mode-desc').textContent = isFree
+        ? 'يمكن لأي طالب أو مهندس الدخول مباشرة بالاسم ورقم الواتساب بدون كود.'
+        : 'لا يمكن لأي مستخدم الدخول إلا بكود تفعيل (كلمة سر) تنشئه أنت من تبويب أكواد التفعيل.';
+      document.getElementById('btn-toggle-mode').textContent = isFree
+        ? '🔒 قفل المنصة بأكواد التفعيل'
+        : '🟢 فتح المنصة مجاناً للجميع';
+
+      document.getElementById('inp-announcement').value = DB.announcement || '';
+
+      const s = DB.stats || {};
+      document.getElementById('stats-grid').innerHTML = `
+        <div class="kpi"><div class="k-lbl">إجمالي المسجلين</div><div class="k-val">${s.totalUsers || 0}</div><div class="k-sub">اليوم: ${s.todayUsers || 0} مستخدم</div></div>
+        <div class="kpi"><div class="k-lbl">الأجهزة (جوال / لابتوب)</div><div class="k-val">${s.mobileUsers || 0} / ${s.desktopUsers || 0}</div><div class="k-sub">توزيع المنصات</div></div>
+        <div class="kpi"><div class="k-lbl">أكواد التفعيل النشطة</div><div class="k-val">${s.activeCodes || 0} / ${s.totalCodes || 0}</div><div class="k-sub">كلمات السر الفعالة</div></div>
+        <div class="kpi"><div class="k-lbl">المحاضرات والملفات</div><div class="k-val">${s.totalLectures || 0}</div><div class="k-sub">مزامنة فورية مع القسم 7</div></div>
+      `;
+    }
+
+    function renderUsers() {
+      const q = (document.getElementById('search-users').value || '').trim().toLowerCase();
+      const filtered = DB.users.filter(u =>
+        !q || u.name.toLowerCase().includes(q) || u.phone.toLowerCase().includes(q) || u.code.toLowerCase().includes(q)
+      );
+
+      document.getElementById('users-tbody').innerHTML = filtered.length ? filtered.map(u => {
+        const cleanPhone = u.phone.replace(/[^0-9]/g, '').replace(/^0/, '963');
+        const stBadge = u.status === 'محظور'
+          ? '<span class="badge b-bad">محظور</span>'
+          : (u.status === 'مطرود' ? '<span class="badge b-warn">تم إخراجه</span>' : '<span class="badge b-ok">نشط</span>');
+
+        return `
+          <tr>
+            <td style="direction:ltr;font-size:11.5px;">${esc(u.date)}</td>
+            <td style="font-weight:800;">${esc(u.name)}</td>
+            <td style="direction:ltr;">${esc(u.phone)}</td>
+            <td>${esc(u.deviceType)}</td>
+            <td style="direction:ltr;font-weight:700;">${esc(u.code)}</td>
+            <td>${stBadge}</td>
+            <td>
+              <div class="actions-cell">
+                <a class="btn btn-sm btn-wa" href="https://wa.me/${cleanPhone}" target="_blank" rel="noopener">💬 واتساب</a>
+                ${u.status !== 'مطرود' ? `<button type="button" class="btn btn-sm btn-warn" onclick="setUserStatus('${esc(u.deviceId)}', ${u.row}, 'مطرود', '${esc(u.name)}')">⏏️ تسجيل خروج</button>` : ''}
+                ${u.status !== 'محظور'
+                  ? `<button type="button" class="btn btn-sm btn-bad" onclick="setUserStatus('${esc(u.deviceId)}', ${u.row}, 'محظور', '${esc(u.name)}')">🚫 حظر</button>`
+                  : `<button type="button" class="btn btn-sm btn-ok" onclick="setUserStatus('${esc(u.deviceId)}', ${u.row}, 'تم الدخول', '${esc(u.name)}')">✅ فك حظر</button>`}
+              </div>
+            </td>
+          </tr>`;
+      }).join('') : '<tr><td colspan="7" style="color:var(--muted);padding:18px;">لا توجد نتائج مطابقة</td></tr>';
+    }
+
+    function renderCodes() {
+      const q = (document.getElementById('search-codes').value || '').trim().toLowerCase();
+      const filtered = DB.codes.filter(c =>
+        !q || c.code.toLowerCase().includes(q) || c.student.toLowerCase().includes(q)
+      );
+
+      document.getElementById('codes-tbody').innerHTML = filtered.length ? filtered.map(c => {
+        const isOff = (c.status === 'موقوف' || c.status.toUpperCase() === 'DISABLED');
+        return `
+          <tr>
+            <td style="direction:ltr;font-weight:900;color:var(--brand);">${esc(c.code)}</td>
+            <td style="font-weight:800;">${esc(c.student)}</td>
+            <td><span class="badge ${isOff ? 'b-bad' : 'b-ok'}">${isOff ? 'موقوف' : 'نشط'}</span></td>
+            <td>${c.mobileId ? '<span class="badge b-warn">مربوط</span>' : '<span class="badge b-ok">فارغ</span>'}</td>
+            <td>${c.desktopId ? '<span class="badge b-warn">مربوط</span>' : '<span class="badge b-ok">فارغ</span>'}</td>
+            <td style="font-size:12px;color:var(--muted);">${esc(c.notes || '—')}</td>
+            <td>
+              <div class="actions-cell">
+                <button type="button" class="btn btn-sm btn-wa" onclick="copyCodeMsg('${esc(c.code)}','${esc(c.student)}')">📋 نسخ للطالب</button>
+                <button type="button" class="btn btn-sm ${isOff ? 'btn-ok' : 'btn-warn'}" onclick="toggleCode(${c.row})">${isOff ? '▶ تفعيل' : '⏸ إيقاف'}</button>
+                <button type="button" class="btn btn-sm" onclick="resetCodeDevices(${c.row},'${esc(c.code)}')">🔄 تصفير الأجهزة</button>
+                <button type="button" class="btn btn-sm btn-bad" onclick="deleteCode(${c.row},'${esc(c.code)}')">🗑️</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('') : '<tr><td colspan="7" style="color:var(--muted);padding:18px;">لا توجد أكواد بعد</td></tr>';
+    }
+
+    function renderLectures() {
+      document.getElementById('lecs-tbody').innerHTML = DB.lectures.length ? DB.lectures.map(l => `
+        <tr>
+          <td style="font-weight:800;">${esc(l.subject)}</td>
+          <td>${esc(l.title)}</td>
+          <td><span class="badge b-ok">${esc(l.type)}</span></td>
+          <td><a class="btn btn-sm" href="${esc(l.url)}" target="_blank" rel="noopener">🔗 فتح الملف</a></td>
+          <td><button type="button" class="btn btn-sm btn-bad" onclick="deleteLecture(${l.row},'${esc(l.title)}')">🗑️ حذف</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" style="color:var(--muted);padding:18px;">لا توجد محاضرات منشورة بعد</td></tr>';
+    }
+
+    /* =========================================================================
+       ADMIN ACTIONS
+       ========================================================================= */
+    function confirmToggleMode() {
+      const target = (DB.mode === 'LOCKED') ? 'FREE' : 'LOCKED';
+      const title = target === 'LOCKED' ? 'تفعيل وضع أكواد التفعيل (LOCKED)' : 'فتح المنصة مجاناً (FREE)';
+      const msg = target === 'LOCKED'
+        ? 'سيُطلب من المستخدمين إدخال كود تفعيل للدخول، والمستخدمون الذين دخلوا مجاناً سيُسجّل خروجهم تلقائياً.'
+        : 'سيتم فتح المنصة مجاناً للجميع بدون طلب كود تفعيل.';
+      openConfirm(title, msg, async () => {
+        const res = await apiCall({ action: 'admin_set_mode', mode: target });
+        showToast(res.message || 'تم التحديث');
+        await loadDashboard(false);
+      });
+    }
+
+    async function saveAnnouncement() {
+      const txt = document.getElementById('inp-announcement').value.trim();
+      const res = await apiCall({ action: 'admin_set_announcement', announcement: txt });
+      showToast(res.message || 'تم حفظ الإعلان');
+      await loadDashboard(false);
+    }
+
+    async function clearAnnouncement() {
+      document.getElementById('inp-announcement').value = '';
+      await saveAnnouncement();
+    }
+
+    async function changeAdminPin() {
+      const newPin = document.getElementById('inp-new-pin').value.trim();
+      if (newPin.length < 4) { showToast('⚠️ الرمز الجديد يجب أن يكون 4 محارف على الأقل'); return; }
+      const res = await apiCall({ action: 'admin_change_pin', newPin });
+      if (res.ok) {
+        ADMIN_PIN = newPin;
+        sessionStorage.setItem(STORAGE_PIN, newPin);
+        document.getElementById('inp-new-pin').value = '';
+        showToast('✅ تم تغيير رمز الأدمن السري بنجاح');
+      } else {
+        showToast('❌ ' + res.message);
+      }
+    }
+
+    function setUserStatus(deviceId, row, status, name) {
+      const label = status === 'محظور' ? 'حظر الجهاز نهائياً' : (status === 'مطرود' ? 'تسجيل خروج إجباري' : 'فك الحظر والسماح بالدخول');
+      openConfirm(label, 'هل تريد تنفيذ (' + label + ') للمستخدم: ' + name + '؟', async () => {
+        const res = await apiCall({ action: 'admin_user_status', deviceId, row, status });
+        showToast(res.message || 'تم التحديث');
+        await loadDashboard(false);
+      });
+    }
+
+    function generateRandomCode() {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('new-code-val').value = 'NAWRAS-2026-' + rand;
+    }
+
+    async function addActivationCode() {
+      const code = document.getElementById('new-code-val').value.trim().toUpperCase();
+      const student = document.getElementById('new-code-student').value.trim();
+      const notes = document.getElementById('new-code-notes').value.trim();
+      if (!code) { showToast('⚠️ يرجى إدخال الكود أو توليد كود عشوائي'); return; }
+      const res = await apiCall({ action: 'admin_add_code', code, student, notes });
+      if (res.ok) {
+        document.getElementById('new-code-val').value = '';
+        document.getElementById('new-code-student').value = '';
+        document.getElementById('new-code-notes').value = '';
+        showToast('✅ ' + res.message);
+        await loadDashboard(false);
+      } else {
+        showToast('❌ ' + res.message);
+      }
+    }
+
+    async function toggleCode(row) {
+      const res = await apiCall({ action: 'admin_toggle_code', row });
+      showToast(res.message || 'تم التحديث');
+      await loadDashboard(false);
+    }
+
+    function resetCodeDevices(row, code) {
+      openConfirm('تصفير بصمات الأجهزة', 'هل تريد مسح بصمة الجوال واللابتوب للكود ' + code + ' ليتمكن الطالب من التفعيل على جهاز جديد؟', async () => {
+        const res = await apiCall({ action: 'admin_reset_code_devices', row, target: 'both' });
+        showToast('✅ ' + res.message);
+        await loadDashboard(false);
+      });
+    }
+
+    function deleteCode(row, code) {
+      openConfirm('حذف الكود', 'هل أنت متأكد من حذف الكود ' + code + ' نهائياً؟', async () => {
+        const res = await apiCall({ action: 'admin_delete_code', row });
+        showToast('🗑️ ' + res.message);
+        await loadDashboard(false);
+      });
+    }
+
+    function copyCodeMsg(code, student) {
+      const msg = 'أهلاً ' + (student || 'بك') + ' 🌹\nكود التفعيل الخاص بك في منصة المهندس نورس كرديش معراوي:\n🔑 ' + code + '\n(صالح لجوال واحد + لابتوب واحد)';
+      navigator.clipboard.writeText(msg).then(() => showToast('📋 تم نسخ رسالة الكود — الصقها في واتساب!')).catch(() => showToast('الكود: ' + code));
+    }
+
+    function onPdfSelected(input) {
+      const f = input.files && input.files[0];
+      document.getElementById('pdf-file-name').textContent = f ? ('✅ تم اختيار: ' + f.name + ' (' + (f.size / (1024 * 1024)).toFixed(2) + ' MB)') : 'اضغط هنا لاختيار ملف PDF';
+    }
+
+    async function uploadPdfToDrive() {
+      const subject = document.getElementById('pdf-subject').value.trim();
+      const title = document.getElementById('pdf-title').value.trim();
+      const fileInput = document.getElementById('pdf-file-input');
+      const file = fileInput.files && fileInput.files[0];
+      if (!title || !file) { showToast('⚠️ يرجى إدخال العنوان واختيار ملف'); return; }
+      if (file.size > 15 * 1024 * 1024) { showToast('⚠️ الحد الأقصى للرفع المباشر 15MB (للملفات الأكبر ارفعها على Drive والصق الرابط)'); return; }
+
+      const btn = document.getElementById('btn-upload-pdf');
+      btn.disabled = true;
+      btn.textContent = '⏳ جاري رفع الملف إلى Google Drive...';
+
+      const reader = new FileReader();
+      reader.onload = async function () {
+        try {
+          const base64 = String(reader.result).split(',')[1];
+          const res = await apiCall({
+            action: 'admin_upload_pdf',
+            subject, title, type: 'PDF',
+            fileName: file.name,
+            mimeType: file.type || 'application/pdf',
+            fileData: base64
+          });
+          if (res.ok) {
+            document.getElementById('pdf-subject').value = '';
+            document.getElementById('pdf-title').value = '';
+            fileInput.value = '';
+            document.getElementById('pdf-file-name').textContent = 'اضغط هنا لاختيار ملف PDF من جهازك';
+            showToast('✅ ' + res.message);
+            await loadDashboard(false);
+          } else {
+            showToast('❌ ' + res.message);
+          }
+        } catch (e) {
+          showToast('❌ فشل الرفع: ' + e.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🚀 رفع الملف ونشره فوراً';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function addLectureLink() {
+      const subject = document.getElementById('lnk-subject').value.trim();
+      const title = document.getElementById('lnk-title').value.trim();
+      const type = document.getElementById('lnk-type').value;
+      const url = document.getElementById('lnk-url').value.trim();
+      if (!title || !url) { showToast('⚠️ يرجى إدخال العنوان والرابط'); return; }
+      const res = await apiCall({ action: 'admin_add_lecture', subject, title, type, url });
+      if (res.ok) {
+        document.getElementById('lnk-subject').value = '';
+        document.getElementById('lnk-title').value = '';
+        document.getElementById('lnk-url').value = '';
+        showToast('✅ ' + res.message);
+        await loadDashboard(false);
+      } else {
+        showToast('❌ ' + res.message);
+      }
+    }
+
+    function deleteLecture(row, title) {
+      openConfirm('حذف المحاضرة', 'هل تريد حذف المحاضرة: ' + title + '؟', async () => {
+        const res = await apiCall({ action: 'admin_delete_lecture', row });
+        showToast('🗑️ ' + res.message);
+        await loadDashboard(false);
+      });
+    }
+
+    function exportUsersCSV() {
+      const bom = '\uFEFF';
+      const rows = [['التاريخ', 'الاسم', 'الواتساب', 'الجهاز', 'الكود', 'الحالة']];
+      DB.users.forEach(u => rows.push([u.date, u.name, u.phone, u.deviceType, u.code, u.status]));
+      const csv = bom + rows.map(r => r.map(c => '"' + String(c || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'nawras-platform-users.csv';
+      a.click();
+      showToast('📊 تم تصدير جدول المسجلين لـ Excel');
+    }
+
+    /* =========================================================================
+       INIT
+       ========================================================================= */
+    window.onload = function () {
+      if (localStorage.getItem('nk_admin_dark') === '1') document.body.classList.add('dark');
+      if (SCRIPT_URL) document.getElementById('inp-script-url').value = SCRIPT_URL;
+      if (SCRIPT_URL && ADMIN_PIN) {
+        document.getElementById('inp-pin').value = ADMIN_PIN;
+        doAdminLogin();
+      }
+    };
+  </script>
+</body>
+</html>
