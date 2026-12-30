@@ -1640,18 +1640,82 @@ TOOLS.push({ id: "beam_analyzer", section: "quick", title: "محلّل الجو�
       }
     }
 
-    async function syncRemoteStatus() {
-      if (!APP_CONFIG.googleScriptUrl) return;
-      try {
-        const res = await fetch(APP_CONFIG.googleScriptUrl + '?action=status');
-        const data = await res.json();
-        if (data && data.mode === 'LOCKED') {
-          document.getElementById('code-req-tag').textContent = '(مطلوب للتفعيل)';
-          document.getElementById('code-req-tag').style.color = '#dc2626';
+   // =========================================================================
+// في ملف index.html على GitHub:
+// حدّد فقط الأسطر من 1643 إلى 1654 (دالة syncRemoteStatus كاملة)
+// واستبدلها بالكود التالي ثم اضغط Commit changes:
+// =========================================================================
+
+async function syncRemoteStatus() {
+  if (!APP_CONFIG.googleScriptUrl) return;
+  try {
+    const devId = getDeviceId();
+    let savedCode = '';
+    const userKeys = [];
+
+    // قراءة كود التفعيل المحفوظ ومفاتيح الجلسة (مع الحفاظ على بصمة الجهاز nawras_device_id)
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === 'nawras_device_id') continue;
+        const v = localStorage.getItem(k) || '';
+        if (v.includes('"phone"') || v.includes('"code"') || k.toLowerCase().includes('user') || k.toLowerCase().includes('auth')) {
+          userKeys.push(k);
+          try {
+            const obj = JSON.parse(v);
+            if (obj && obj.code) savedCode = obj.code;
+          } catch (_) {}
         }
-        if (data && data.lectures) mergeRemoteLectures(data.lectures);
-      } catch (e) {}
+      }
+    } catch (_) {}
+
+    const url = APP_CONFIG.googleScriptUrl
+      + '?action=status&deviceId=' + encodeURIComponent(devId)
+      + '&code=' + encodeURIComponent(savedCode);
+
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (data && data.mode === 'LOCKED') {
+      const tag = document.getElementById('code-req-tag');
+      if (tag) {
+        tag.textContent = '(مطلوب تفعيل)';
+        tag.style.color = '#dc2626';
+      }
     }
+
+    // 1) تنفيذ تسجيل الخروج الإجباري أو الحظر القادم من تطبيق الأدمن
+    if (data && data.forceLogout) {
+      userKeys.forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
+      if (typeof lockScreen !== 'undefined' && lockScreen) {
+        lockScreen.style.display = 'flex';
+        lockScreen.classList.remove('hidden');
+      }
+      if (typeof lockErr !== 'undefined' && lockErr) {
+        lockErr.textContent = data.logoutReason || 'تم تسجيل خروجك من قبل الإدارة — يرجى إعادة تسجيل الدخول.';
+      }
+      return;
+    }
+
+    // 2) عرض شريط الإعلان العام المنشور من تطبيق الأدمن
+    let annBar = document.getElementById('nk-global-announcement');
+    if (data && data.announcement) {
+      if (!annBar) {
+        annBar = document.createElement('div');
+        annBar.id = 'nk-global-announcement';
+        annBar.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9990;max-width:92vw;background:linear-gradient(135deg,#0f5c52,#062924);color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,0.32);display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,0.22);';
+        document.body.appendChild(annBar);
+      }
+      annBar.innerHTML = '<span>📢 ' + String(data.announcement).replace(/</g, '&lt;') + '</span>'
+        + '<button type="button" onclick="this.parentElement.remove()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;padding:3px 9px;cursor:pointer;font-weight:800;">✕</button>';
+    } else if (annBar) {
+      annBar.remove();
+    }
+
+    // 3) مزامنة المحاضرات
+    if (data && data.lectures) mergeRemoteLectures(data.lectures);
+  } catch (e) {}
+}
 
     async function unlockApp() {
       const name = nameEl.value.trim();
