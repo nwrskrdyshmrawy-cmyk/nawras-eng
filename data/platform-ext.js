@@ -401,6 +401,42 @@
   }
 
   /**
+   * التحقق هل المستخدم مسجّل دخول حالياً أم أنه على شاشة تسجيل الدخول
+   */
+  function isUserLoggedIn() {
+    try {
+      let hasSessionKey = false;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        if (/project|saved|calc|work|theme|color|dark|brand|device|dev_?id/i.test(k)) {
+          continue;
+        }
+        if (/auth|login|session|user|access|logged|member|student|code|reg|profile|phone/i.test(k)) {
+          const v = (localStorage.getItem(k) || '').trim();
+          if (v && v !== 'false' && v !== '0' && v !== '{}' && v !== 'null') {
+            hasSessionKey = true;
+            break;
+          }
+        }
+      }
+      if (!hasSessionKey) return false;
+
+      const gateSelectors = '#login-gate, #auth-gate, #login-screen, #auth-screen, #gate-overlay, .login-gate, .auth-overlay';
+      const gates = document.querySelectorAll(gateSelectors);
+      for (let i = 0; i < gates.length; i++) {
+        const st = window.getComputedStyle(gates[i]);
+        if (st && st.display !== 'none' && st.visibility !== 'hidden' && st.opacity !== '0') {
+          return false;
+        }
+      }
+
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /**
    * تقييم استجابة السيرفر وتطبيق الحظر أو الطرد فوراً عند الحاجة
    */
   function evaluateServerDecision(data, hasDevice) {
@@ -418,6 +454,11 @@
     ) {
       enforceInstantKickOrBan('BAN', data.message);
       return true;
+    }
+
+    // لا نعرض شاشة "تسجيل الخروج" إذا كان المستخدم أصلاً خارج التطبيق وعلى شاشة الدخول
+    if (!isUserLoggedIn()) {
+      return false;
     }
 
     if (
@@ -613,7 +654,7 @@
       }
 
       // 2) فحص POST احتياطي لـ check_session (في حال كان Code.gs يفحص الحظر/الطرد عبر doPost فقط)
-      if (!handledDecision && session.deviceId) {
+      if (!handledDecision && session.deviceId && isUserLoggedIn()) {
         const postRes = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
