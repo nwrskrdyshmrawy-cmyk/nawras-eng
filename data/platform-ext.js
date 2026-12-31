@@ -1,119 +1,223 @@
 /**
  * =========================================================================
- * ملف الإضافات والربط المستقل — منصة المهندس نورس كرديش معراوي
- * المسار في المستودع: data/platform-ext.js
- * -------------------------------------------------------------------------
- * الهدف: فصل كل التحديثات والميزات الجديدة (مثل ربط قوائم اليوتيوب من الأدمن،
- * أو أي أدوات وميزات مستقبلية) في ملف خفيف مستقل حتى لا نضطر لتعديل
- * index.html الضخم مستقبلاً.
+ * ملف الإضافات والربط المستقل — منصة المهندس نورس فواز كرديش معراوي
+ * المسار: data/platform-ext.js
+ * =========================================================================
+ * الوظائف:
+ * 1) تسجيل الأدوات الهندسية المستقبلية تلقائياً بدون تعديل index.html.
+ * 2) ربط قوائم تشغيل اليوتيوب القادمة من تطبيق الأدمن وعرضها في القسم 1
+ *    بنفس تصميم وألوان البطاقات الأصلية 100%.
+ * 3) تنظيف شامل لأي عبارات إدارية أو تقنية (مثل: شيت المحاضرات، مكان مخصص...)
+ *    واستبدالها بعبارات احترافية مناسبة للطلاب تلقائياً.
  * =========================================================================
  */
-
 (function () {
   'use strict';
 
   /**
-   * =========================================================================
-   * 0) سجل الأدوات الهندسية الإضافية (تُضاف هنا مستقبلاً بدون تعديل index.html)
-   * -------------------------------------------------------------------------
-   * عند برمجة أي أداة جديدة ورفعها في مجلد tools/، نضيفها هنا كسطر واحد:
+   * -----------------------------------------------------------------------
+   * 1) سجل الأدوات الهندسية المستقبلية (أضف أي أداة جديدة هنا مستقبلاً)
+   * -----------------------------------------------------------------------
+   * مثال عند إضافة أداة جديدة لاحقاً:
    * {
    *   id: 'quantities-calc',
    *   section: 'quick',
    *   title: 'حاسبة الكميات والمواد السريعة',
-   *   subtitle: 'حساب الإسمنت والرمل والبحص والحديد بسرعة',
+   *   subtitle: 'حساب كميات البيتون والحديد والبلوك والزريقة بدقة.',
    *   badge: 'جديد',
    *   url: 'tools/quantities-calc.html'
    * }
-   * =========================================================================
    */
-  const EXTRA_TOOLS = [
-    // أضف أي أداة جديدة هنا مستقبلاً
-  ];
+  const EXTRA_TOOLS = [];
 
+  /**
+   * دمج الأدوات الإضافية داخل مصفوفة TOOLS الأصلية في التطبيق إن وُجدت
+   */
   function registerExtraTools() {
     try {
-      if (!Array.isArray(window.TOOLS) || !EXTRA_TOOLS.length) return;
-      EXTRA_TOOLS.forEach(function (tool) {
-        if (!tool || !tool.id) return;
-        const exists = window.TOOLS.some(function (t) {
-          return t && t.id === tool.id;
+      if (!EXTRA_TOOLS.length) return;
+      if (Array.isArray(window.TOOLS)) {
+        EXTRA_TOOLS.forEach(function (tool) {
+          const exists = window.TOOLS.some(function (t) {
+            return t && t.id === tool.id;
+          });
+          if (!exists) {
+            window.TOOLS.push(tool);
+          }
         });
-        if (!exists) {
-          window.TOOLS.push(tool);
-        }
-      });
+      }
     } catch (err) {
       console.warn('[NK-Ext] تعذر تسجيل الأدوات الإضافية:', err);
     }
   }
 
-  // تخزين قوائم تشغيل اليوتيوب القادمة من تطبيق الأدمن
+  /**
+   * -----------------------------------------------------------------------
+   * 2) ربط مزامنة المحاضرات وفصل قوائم تشغيل اليوتيوب للقسم 1
+   * -----------------------------------------------------------------------
+   */
   window._nkRemoteYtCourses = window._nkRemoteYtCourses || [];
 
-  /**
-   * 1) ربط تلقائي وذكي بدالة mergeRemoteLectures الموجودة في index.html
-   *    عندما يجلب التطبيق قائمة المحاضرات من السيرفر، نلتقط قوائم اليوتيوب
-   *    ونوجّهها للقسم 1، ونمرّر باقي المحاضرات للدالة الأصلية للقسم 7 بدون أي تعديل.
-   */
   function hookLecturesSync() {
-    if (typeof window.mergeRemoteLectures !== 'function' || window._nkLecturesHooked) {
-      return;
+    try {
+      if (window._nkLecturesHooked) return;
+      if (typeof window.mergeRemoteLectures !== 'function') return;
+
+      const originalMerge = window.mergeRemoteLectures;
+      window.mergeRemoteLectures = function (lectures) {
+        const list = Array.isArray(lectures) ? lectures : [];
+        const ytCourses = list.filter(function (item) {
+          return item && String(item.type || '').trim() === 'كورس يوتيوب';
+        });
+        const regularLectures = list.filter(function (item) {
+          return !item || String(item.type || '').trim() !== 'كورس يوتيوب';
+        });
+
+        // حفظ قوائم اليوتيوب وعرضها في القسم 1
+        syncRemoteYouTubeCourses(ytCourses);
+
+        // تمرير باقي المحاضرات للدالة الأصلية في index.html
+        return originalMerge.call(this, regularLectures);
+      };
+
+      window._nkLecturesHooked = true;
+    } catch (err) {
+      console.warn('[NK-Ext] تعذر ربط دالة مزامنة المحاضرات:', err);
     }
-
-    const originalMerge = window.mergeRemoteLectures;
-    window._nkLecturesHooked = true;
-
-    window.mergeRemoteLectures = function (lecturesList) {
-      try {
-        if (Array.isArray(lecturesList)) {
-          const ytCourses = lecturesList.filter(function (l) {
-            return l && l.type === 'كورس يوتيوب';
-          });
-          const regularLectures = lecturesList.filter(function (l) {
-            return !l || l.type !== 'كورس يوتيوب';
-          });
-
-          // تشغيل عرض بطاقات اليوتيوب في القسم 1
-          syncRemoteYouTubeCourses(ytCourses);
-
-          // تمرير المحاضرات العادية فقط للدالة الأصلية في index.html
-          return originalMerge.call(this, regularLectures);
-        }
-      } catch (err) {
-        console.warn('[NK-Ext] خطأ غير حرج أثناء فرز المحاضرات:', err);
-      }
-
-      return originalMerge.apply(this, arguments);
-    };
   }
 
   /**
-   * 2) حفظ قوائم اليوتيوب ومراقبة الواجهة لحقن البطاقات فور فتح القسم 1
+   * حفظ قوائم اليوتيوب ومراقبة الواجهة لحقن البطاقات فور فتح القسم 1
    */
   function syncRemoteYouTubeCourses(courses) {
     window._nkRemoteYtCourses = Array.isArray(courses) ? courses : [];
     renderRemoteYouTubeCards();
+    startUiObserver();
+  }
 
-    if (!window._nkYtObserver && document.body) {
-      let timer = null;
-      window._nkYtObserver = new MutationObserver(function () {
-        clearTimeout(timer);
-        timer = setTimeout(renderRemoteYouTubeCards, 120);
+  /**
+   * -----------------------------------------------------------------------
+   * 3) تنظيف شامل للعبارات التقنية والإدارية في كامل التطبيق
+   * -----------------------------------------------------------------------
+   */
+  const ADMIN_TEXT_PATTERN = /(شيت المحاضرات|الشيت السحابي|مكان مخصص لرابط|يمكنك إضافة أي ملف|يتفعّل تلقائياً فور إضافة|يتفعل تلقائيا فور إضافة|Google Sheet|Apps Script|من شيت )/i;
+
+  function sanitizeUserFacingTexts() {
+    try {
+      if (!document.body || typeof document.createTreeWalker !== 'function') return;
+
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+        {
+          acceptNode: function (node) {
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            const tag = parent.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT') {
+              return NodeFilter.FILTER_REJECT;
+            }
+            const val = node.nodeValue || '';
+            return ADMIN_TEXT_PATTERN.test(val) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+          }
+        }
+      );
+
+      const nodesToClean = [];
+      let current;
+      while ((current = walker.nextNode())) {
+        nodesToClean.push(current);
+      }
+
+      nodesToClean.forEach(function (textNode) {
+        const raw = (textNode.nodeValue || '').trim();
+        let replacement = 'سيتم إضافة هذا المحتوى وتحديثه قريباً.';
+
+        if (/تلغرام|تليجرام|telegram/i.test(raw)) {
+          replacement = 'سيتم إضافة رابط قناة التلغرام الخاصة بهذه المادة قريباً.';
+        } else if (/لا توجد ملفات|ملفات إضافية|ملف\s*PDF/i.test(raw)) {
+          replacement = 'سيتم رفع ملفات ونوط هذه المادة قريباً.';
+        }
+
+        if (textNode.nodeValue !== replacement) {
+          textNode.nodeValue = replacement;
+        }
       });
-      window._nkYtObserver.observe(document.body, { childList: true, subtree: true });
+    } catch (err) {
+      console.warn('[NK-Ext] تعذر تنظيف النصوص:', err);
     }
   }
 
   /**
-   * 3) توليد وحقن بطاقات قوائم التشغيل في القسم 1 بنفس تصميم البطاقات الأصلية 100%
+   * -----------------------------------------------------------------------
+   * 4) توليد وحقن بطاقات قوائم التشغيل في القسم 1 بنفس تصميم البطاقات الأصلية
+   * -----------------------------------------------------------------------
    */
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /**
+   * استبدال النصوص داخل البطاقة المستنسخة بدقة مهما كان نوع الوسوم (div / h3 / p / span)
+   */
+  function populateClonedCard(card, title, desc, badge, url) {
+    // 1) تحديث الرابط
+    const linkEl = card.tagName === 'A' ? card : card.querySelector('a');
+    if (linkEl) {
+      linkEl.setAttribute('href', url);
+      linkEl.setAttribute('target', '_blank');
+      linkEl.setAttribute('rel', 'noopener');
+    }
+
+    // 2) جمع كل العناصر النصية الورقية داخل البطاقة باستثناء زر الرابط
+    const leafElements = Array.from(card.querySelectorAll('*')).filter(function (el) {
+      if (linkEl && (el === linkEl || linkEl.contains(el))) return false;
+      if (el.tagName === 'SVG' || el.tagName === 'PATH' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') {
+        return false;
+      }
+      // عنصر ورقي يحتوي على نص مباشر بدون أبناء عنصريين
+      const hasElementChildren = el.children && el.children.length > 0;
+      const text = (el.textContent || '').trim();
+      return !hasElementChildren && text.length > 0;
+    });
+
+    // 3) تحديد وسم عدد الفيديوهات (Badge)
+    let badgeEl = leafElements.find(function (el) {
+      const txt = (el.textContent || '').trim();
+      return txt.length <= 28 && /فيديو|فيديوهات|قائمة|درس|دروس/i.test(txt);
+    });
+    if (badgeEl) {
+      badgeEl.textContent = badge;
+    }
+
+    // 4) العناصر المتبقية هي العنوان والوصف
+    const contentEls = leafElements.filter(function (el) {
+      return el !== badgeEl;
+    });
+
+    let titleEl = contentEls.find(function (el) {
+      return /^(H1|H2|H3|H4|H5|STRONG|B)$/.test(el.tagName) || /title|heading/i.test(el.className || '');
+    }) || contentEls[0];
+
+    let descEl = contentEls.find(function (el) {
+      return el !== titleEl && (/^(P|SMALL)$/.test(el.tagName) || /desc|sub|meta|body/i.test(el.className || ''));
+    }) || contentEls.find(function (el) {
+      return el !== titleEl;
+    });
+
+    if (titleEl) titleEl.textContent = title;
+    if (descEl) descEl.textContent = desc;
+  }
+
   function renderRemoteYouTubeCards() {
     try {
       const courses = window._nkRemoteYtCourses || [];
       if (!courses.length) return;
 
-      // البحث عن عناوين المجموعتين داخل القسم 1 (منصة اليوتيوب)
       const headings = Array.from(document.querySelectorAll('h2, h3, h4, div')).filter(function (el) {
         if (el.children.length > 2) return false;
         const txt = (el.textContent || '').trim();
@@ -136,117 +240,81 @@
         if (!groupCourses.length) return;
 
         groupCourses.forEach(function (item) {
-          if (!item.url) return;
+          const url = String(item.url || '').trim();
+          if (!url) return;
 
-          // منع تكرار نفس البطاقة إذا كانت موجودة مسبقاً
-          const escapedUrl = typeof CSS !== 'undefined' && CSS.escape
-            ? CSS.escape(item.url)
-            : item.url.replace(/"/g, '\\"');
-          if (grid.querySelector('[data-nk-yt-url="' + escapedUrl + '"]')) return;
+          // تجنب تكرار نفس البطاقة
+          const alreadyExists = Array.from(grid.querySelectorAll('[data-nk-yt-url]')).some(function (el) {
+            return el.getAttribute('data-nk-yt-url') === url;
+          });
+          if (alreadyExists) return;
 
           const parts = String(item.title || '').split(' | ');
           const title = (parts[0] || item.title || '').trim();
           const desc = (parts[1] || 'شروحات وتطبيقات عملية متكاملة.').trim();
           const badge = (parts[2] || 'قائمة تشغيل').trim();
 
-          const template = grid.firstElementChild;
+          const template = Array.from(grid.children).find(function (child) {
+            return !child.hasAttribute('data-nk-yt-url');
+          });
+
           let card;
-
-          if (template && !template.hasAttribute('data-nk-yt-url')) {
-            // استنساخ بطاقة أصلية لمطابقة الألوان والخطوط والظلال 100%
+          if (template) {
             card = template.cloneNode(true);
-            card.setAttribute('data-nk-yt-url', item.url);
-
-            const isLinkCard = card.tagName === 'A';
-            const linkEl = isLinkCard ? card : card.querySelector('a');
-            if (linkEl) {
-              linkEl.href = item.url;
-            } else {
-              const btnEl = card.querySelector('button');
-              if (btnEl) {
-                btnEl.removeAttribute('onclick');
-                btnEl.onclick = function (e) {
-                  e.preventDefault();
-                  window.open(item.url, '_blank', 'noopener');
-                };
-              }
-            }
-
-            // استخراج العناصر النصية النهائية داخل البطاقة (باستثناء زر المشاهدة)
-            const leaves = Array.from(card.querySelectorAll('*')).filter(function (el) {
-              if (el.children.length > 0) return false;
-              if (!isLinkCard && linkEl && (el === linkEl || linkEl.contains(el))) return false;
-              if (el.tagName === 'BUTTON' || el.closest('button')) return false;
-              const t = (el.textContent || '').trim();
-              if (!t || /مشاهدة قائمة التشغيل|يوتيوب\s*↗/i.test(t)) return false;
-              return true;
-            });
-
-            // 1) تحديث وسم عدد الفيديوهات / قائمة التشغيل
-            const badgeEl = leaves.find(function (el) {
-              return /فيديو|فيديوهات|قائمة/i.test(el.textContent || '');
-            });
-            if (badgeEl) badgeEl.textContent = badge;
-
-            // العناصر النصية المتبقية (العنوان + الوصف)
-            const textNodes = leaves.filter(function (el) { return el !== badgeEl; });
-
-            // 2) تحديث العنوان مهما كان نوع الوسم (h3/h4 أو div مخصص)
-            const titleEl = textNodes.find(function (el) {
-              return /^(H[1-6]|STRONG|B)$/.test(el.tagName) || /title|name|head/i.test(el.className || '');
-            }) || textNodes[0];
-            if (titleEl) {
-              titleEl.textContent = title;
-            }
-
-            // 3) تحديث الوصف مهما كان نوع الوسم (p أو div مخصص)
-            const descEl = textNodes.find(function (el) {
-              return el !== titleEl && (el.tagName === 'P' || /desc|sub|text|body/i.test(el.className || ''));
-            }) || textNodes.find(function (el) {
-              return el !== titleEl;
-            });
-            if (descEl) {
-              descEl.textContent = desc;
-            }
+            card.setAttribute('data-nk-yt-url', url);
+            populateClonedCard(card, title, desc, badge, url);
           } else {
-            // تصميم احتياطي مطابق في حال لم تتوفر بطاقة للاستنساخ
             card = document.createElement('div');
-            card.setAttribute('data-nk-yt-url', item.url);
+            card.setAttribute('data-nk-yt-url', url);
             card.style.cssText =
-              'background:var(--surface, #111b2a);border:1px solid var(--border, rgba(148,163,184,0.2));' +
+              'background:var(--surface,#111b2a);border:1px solid var(--border,rgba(148,163,184,0.2));' +
               'border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;';
-
-            const safeTitle = title.replace(/</g, '&lt;');
-            const safeBadge = badge.replace(/</g, '&lt;');
-            const safeDesc = desc.replace(/</g, '&lt;');
-            const safeUrl = item.url.replace(/"/g, '&quot;');
-
             card.innerHTML =
               '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">' +
-              '<h4 style="margin:0;font-size:15px;font-weight:900;">' + safeTitle + '</h4>' +
-              '<span style="background:#fee2e2;color:#dc2626;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;">' + safeBadge + '</span>' +
+              '<h4 style="margin:0;font-size:15px;font-weight:900;">' + escapeHtml(title) + '</h4>' +
+              '<span style="background:#fee2e2;color:#dc2626;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;">' + escapeHtml(badge) + '</span>' +
               '</div>' +
-              '<p style="margin:0;font-size:12.5px;opacity:0.8;">' + safeDesc + '</p>' +
-              '<a href="' + safeUrl + '" target="_blank" rel="noopener" style="display:block;text-align:center;padding:9px 14px;border-radius:999px;background:rgba(220,38,38,0.12);color:#ef4444;font-weight:800;font-size:12.5px;text-decoration:none;">مشاهدة قائمة التشغيل على يوتيوب ↗</a>';
+              '<p style="margin:0;font-size:12.5px;opacity:0.8;">' + escapeHtml(desc) + '</p>' +
+              '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener" style="display:block;text-align:center;padding:9px 14px;border-radius:999px;background:rgba(220,38,38,0.12);color:#ef4444;font-weight:800;font-size:12.5px;text-decoration:none;">مشاهدة قائمة التشغيل على يوتيوب ↗</a>';
           }
 
           grid.appendChild(card);
         });
       });
     } catch (err) {
-      console.warn('[NK-Ext] تعذر رسم بطاقات اليوتيوب:', err);
+      console.warn('[NK-Ext] تعذر حقن بطاقات اليوتيوب:', err);
     }
   }
 
-  // تفعيل الربط فوراً عند تحميل الملف
+  /**
+   * -----------------------------------------------------------------------
+   * 5) مراقب موحّد وخفيف للواجهة (تنظيف النصوص + حقن بطاقات اليوتيوب)
+   * -----------------------------------------------------------------------
+   */
+  function startUiObserver() {
+    if (window._nkYtObserver || !document.body) return;
+    let timer = null;
+    window._nkYtObserver = new MutationObserver(function () {
+      sanitizeUserFacingTexts();
+      clearTimeout(timer);
+      timer = setTimeout(renderRemoteYouTubeCards, 120);
+    });
+    window._nkYtObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
+  // تفعيل فوري عند تحميل الملف
   registerExtraTools();
   hookLecturesSync();
+  sanitizeUserFacingTexts();
+  startUiObserver();
 
   // ضمان إضافي عند اكتمال تحميل الصفحة
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       registerExtraTools();
       hookLecturesSync();
+      sanitizeUserFacingTexts();
+      startUiObserver();
     });
   }
 })();
