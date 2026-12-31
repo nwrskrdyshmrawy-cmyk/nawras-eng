@@ -901,7 +901,9 @@
             <td>
               <div class="actions-cell">
                 <a class="btn btn-sm btn-wa" href="https://wa.me/${cleanPhone}" target="_blank" rel="noopener">💬 واتساب</a>
-                ${u.status !== 'مطرود' ? `<button type="button" class="btn btn-sm btn-warn" onclick="setUserStatus('${esc(u.deviceId)}', ${u.row}, 'مطرود', '${esc(u.name)}')">⏏️ تسجيل خروج</button>` : ''}
+                ${u.status !== 'مطرود'
+                  ? `<button type="button" class="btn btn-sm btn-warn" onclick="setUserStatus('${esc(u.deviceId)}', ${u.row}, 'مطرود', '${esc(u.name)}')">⏏️ تسجيل خروج</button>`
+                  : `<button type="button" class="btn btn-sm btn-ok" onclick="setUserStatus('${esc(u.deviceId)}', ${u.row}, 'تم الدخول', '${esc(u.name)}')">✅ سماح بالدخول</button>`}
                 ${u.status !== 'محظور'
                   ? `<button type="button" class="btn btn-sm btn-bad" onclick="setUserStatus('${esc(u.deviceId)}', ${u.row}, 'محظور', '${esc(u.name)}')">🚫 حظر</button>`
                   : `<button type="button" class="btn btn-sm btn-ok" onclick="setUserStatus('${esc(u.deviceId)}', ${u.row}, 'تم الدخول', '${esc(u.name)}')">✅ فك حظر</button>`}
