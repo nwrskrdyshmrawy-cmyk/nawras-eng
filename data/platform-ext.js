@@ -3,8 +3,8 @@
  * ملف الإضافات والربط المستقل — منصة المهندس نورس فواز كرديش معراوي
  * المسار: data/platform-ext.js
  * =========================================================================
- * الوظائف الدائمة:
- * 1) تسجيل الأدوات الهندسية المستقبلية تلقائياً بدون تعديل index.html.
+ * الوظائف الدائمة (بدون أي تعديل على index.html):
+ * 1) تسجيل الأدوات الهندسية المستقبلية تلقائياً داخل window.TOOLS.
  * 2) ربط قوائم تشغيل اليوتيوب القادمة من تطبيق الأدمن وعرضها في القسم 1
  *    بنفس تصميم وألوان البطاقات الأصلية 100%.
  * 3) تنظيف شامل لأي عبارات إدارية أو تقنية (مثل: شيت المحاضرات، مكان مخصص...)
@@ -16,6 +16,331 @@
 (function () {
   'use strict';
 
+  /* =========================================================================
+     0) الإعدادات والمتغيرات الداخلية
+     ========================================================================= */
+  const EXTRA_TOOLS = [
+    // تُضاف هنا أي أدوات هندسية جديدة مستقبلاً داخل مجلد tools/
+  ];
+
+  const ANNOUNCE_DISMISSED_KEY = 'nk_live_announce_dismissed';
+  let currentAnnouncementText = '';
+  let isSessionBlocked = false;
+
+  function escapeHtml(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* =========================================================================
+     1) تسجيل الأدوات الهندسية الإضافية تلقائياً
+     ========================================================================= */
+  function registerExtraTools() {
+    try {
+      if (!Array.isArray(window.TOOLS) || !EXTRA_TOOLS.length) return;
+      EXTRA_TOOLS.forEach(function (tool) {
+        if (!tool || !tool.id) return;
+        const exists = window.TOOLS.some(function (t) {
+          return t && t.id === tool.id;
+        });
+        if (!exists) {
+          window.TOOLS.push(tool);
+        }
+      });
+    } catch (e) {}
+  }
+
+  /* =========================================================================
+     2) ربط قوائم تشغيل اليوتيوب من تطبيق الأدمن وعرضها في القسم 1
+     ========================================================================= */
+  window._nkRemoteYtCourses = window._nkRemoteYtCourses || [];
+
+  function hookLecturesSync() {
+    try {
+      if (typeof window.mergeRemoteLectures === 'function' && !window.mergeRemoteLectures._nkWrapped) {
+        const originalMerge = window.mergeRemoteLectures;
+        const wrapped = function (lectures) {
+          const list = Array.isArray(lectures) ? lectures : [];
+          const ytCourses = list.filter(function (l) {
+            return l && l.type === 'كورس يوتيوب';
+          });
+          const regularLectures = list.filter(function (l) {
+            return !l || l.type !== 'كورس يوتيوب';
+          });
+          syncRemoteYouTubeCourses(ytCourses);
+          return originalMerge.call(this, regularLectures);
+        };
+        wrapped._nkWrapped = true;
+        window.mergeRemoteLectures = wrapped;
+      }
+    } catch (e) {}
+  }
+
+  function syncRemoteYouTubeCourses(courses) {
+    window._nkRemoteYtCourses = Array.isArray(courses) ? courses : [];
+    renderRemoteYouTubeCards();
+  }
+
+  /**
+   * تحديث نصوص البطاقة المستنسخة بذكاء بغض النظر عن نوع الوسوم (div / h3 / p / span)
+   */
+  function applyCardContentSmart(card, title, desc, badge, url) {
+    // 1) تحديث الرابط
+    if (card.tagName === 'A') {
+      card.setAttribute('href', url);
+      card.setAttribute('target', '_blank');
+      card.setAttribute('rel', 'noopener');
+    } else {
+      const linkEl = card.querySelector('a[href]');
+      if (linkEl) {
+        linkEl.setAttribute('href', url);
+        linkEl.setAttribute('target', '_blank');
+        linkEl.setAttribute('rel', 'noopener');
+      }
+    }
+
+    // 2) جمع العناصر النصية الورقية داخل البطاقة (باستثناء أزرار/روابط المشاهدة والأيقونات)
+    const leafNodes = Array.from(card.querySelectorAll('h1, h2, h3, h4, h5, p, span, div, strong')).filter(function (el) {
+      if (el.children.length > 0) return false;
+      if (el.closest('a, button') && el.tagName !== 'A') return false;
+      const t = (el.textContent || '').trim();
+      if (!t || t.length < 2) return false;
+      if (/مشاهدة|قائمة التشغيل على يوتيوب|فتح|↗|▶/i.test(t)) return false;
+      return true;
+    });
+
+    // 3) البحث عن الوسم (Badge) مثل "12 فيديو" أو "قائمة تشغيل"
+    let badgeEl = leafNodes.find(function (el) {
+      return /فيديو|فيديوهات|درس|دروس|قائمة|كورس|ساعة/i.test((el.textContent || '').trim()) &&
+        (el.textContent || '').trim().length <= 24;
+    });
+    if (badgeEl) {
+      badgeEl.textContent = badge;
+    }
+
+    // 4) استبعاد الوسم وتحديد العنوان والوصف بدقة
+    const textCandidates = leafNodes.filter(function (el) {
+      return el !== badgeEl;
+    });
+
+    let titleEl = card.querySelector('h3, h4, .title, .card-title, .yt-title, strong');
+    if (!titleEl || titleEl === badgeEl) {
+      titleEl = textCandidates[0] || null;
+    }
+    if (titleEl) {
+      titleEl.textContent = title;
+    }
+
+    let descEl = card.querySelector('p, .desc, .subtitle, .yt-desc');
+    if (!descEl || descEl === titleEl || descEl === badgeEl) {
+      descEl = textCandidates.find(function (el) {
+        return el !== titleEl;
+      }) || null;
+    }
+    if (descEl) {
+      descEl.textContent = desc;
+    }
+  }
+
+  function renderRemoteYouTubeCards() {
+    try {
+      const courses = window._nkRemoteYtCourses || [];
+      if (!courses.length) return;
+
+      const headings = Array.from(document.querySelectorAll('h2, h3, h4, div')).filter(function (el) {
+        if (el.children.length > 2) return false;
+        const txt = (el.textContent || '').trim();
+        return txt.includes('كورسات البرامج الهندسية') || txt.includes('مواد كلية الهندسة المدنية');
+      });
+
+      if (!headings.length) return;
+
+      headings.forEach(function (head) {
+        const txt = (head.textContent || '').trim();
+        const groupKey = txt.includes('كورسات البرامج الهندسية')
+          ? 'يوتيوب — برامج وتصميم'
+          : 'يوتيوب — مواد الكلية';
+        const grid = head.nextElementSibling;
+        if (!grid) return;
+
+        const groupCourses = courses.filter(function (c) {
+          return c && c.subject === groupKey;
+        });
+        if (!groupCourses.length) return;
+
+        groupCourses.forEach(function (item) {
+          if (!item || !item.url) return;
+          const escapedUrl = (typeof CSS !== 'undefined' && CSS.escape)
+            ? CSS.escape(item.url)
+            : item.url.replace(/"/g, '\\"');
+          if (grid.querySelector('[data-nk-yt-url="' + escapedUrl + '"]')) return;
+
+          const parts = String(item.title || '').split(' | ');
+          const title = (parts[0] || item.title || '').trim();
+          const desc = (parts[1] || 'شروحات وتطبيقات عملية متكاملة.').trim();
+          const badge = (parts[2] || 'قائمة تشغيل').trim();
+
+          const template = grid.firstElementChild;
+          let card;
+
+          if (template && !template.hasAttribute('data-nk-yt-url')) {
+            card = template.cloneNode(true);
+            card.setAttribute('data-nk-yt-url', item.url);
+            applyCardContentSmart(card, title, desc, badge, item.url);
+          } else {
+            card = document.createElement('div');
+            card.setAttribute('data-nk-yt-url', item.url);
+            card.style.cssText =
+              'background:var(--surface,#111b2a);border:1px solid var(--border,rgba(148,163,184,0.2));' +
+              'border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;';
+            card.innerHTML =
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">' +
+              '<h4 style="margin:0;font-size:15px;font-weight:900;">' + escapeHtml(title) + '</h4>' +
+              '<span style="background:#fee2e2;color:#dc2626;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;">' + escapeHtml(badge) + '</span>' +
+              '</div>' +
+              '<p style="margin:0;font-size:12.5px;opacity:0.8;">' + escapeHtml(desc) + '</p>' +
+              '<a href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener" style="display:block;text-align:center;padding:9px 14px;border-radius:999px;background:rgba(220,38,38,0.12);color:#ef4444;font-weight:800;font-size:12.5px;text-decoration:none;">مشاهدة قائمة التشغيل على يوتيوب ↗</a>';
+          }
+
+          grid.appendChild(card);
+        });
+      });
+    } catch (e) {}
+  }
+
+  /* =========================================================================
+     3) تنظيف العبارات الإدارية والتقنية تلقائياً في كامل التطبيق
+     ========================================================================= */
+  const TEXT_SANITIZE_RULES = [
+    {
+      match: /مكان مخصص لرابط قناة التلغرام|يتفعّل تلقائياً فور إضافة الرابط في شيت المحاضرات/i,
+      replace: 'سيتم إضافة رابط قناة التلغرام الخاصة بهذه المادة قريباً.'
+    },
+    {
+      match: /لا توجد ملفات إضافية مرفوعة حالياً.*شيت المحاضرات|يمكنك إضافة أي ملف PDF أو رابط من شيت المحاضرات/i,
+      replace: 'سيتم رفع ملفات ونوط هذه المادة قريباً.'
+    },
+    {
+      match: /شيت المحاضرات السحابي|شيت المحاضرات|من شيت المحاضرات|في شيت المحاضرات/i,
+      replace: 'سيتم تحديث المحتوى وإضافته قريباً.'
+    },
+    {
+      match: /مكان مخصص لرابط|يتفعّل تلقائياً فور إضافة الرابط/i,
+      replace: 'سيتم تفعيل هذا الرابط قريباً.'
+    }
+  ];
+
+  function sanitizeUserFacingTexts() {
+    try {
+      if (!document.body) return;
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent) continue;
+        const tag = parent.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT') continue;
+
+        const val = (node.nodeValue || '').trim();
+        if (!val || val.length < 10) continue;
+
+        for (let i = 0; i < TEXT_SANITIZE_RULES.length; i++) {
+          if (TEXT_SANITIZE_RULES[i].match.test(val)) {
+            node.nodeValue = TEXT_SANITIZE_RULES[i].replace;
+            break;
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function startUiObserver() {
+    if (window._nkUiObserver || !document.body) return;
+    let timer = null;
+    window._nkUiObserver = new MutationObserver(function () {
+      sanitizeUserFacingTexts();
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        hookLecturesSync();
+        renderRemoteYouTubeCards();
+      }, 120);
+    });
+    window._nkUiObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* =========================================================================
+     4) نظام الإشعارات الفورية + الفحص الفوري للحظر وتسجيل الخروج
+     ========================================================================= */
+  function findAppsScriptUrl() {
+    const candidates = [
+      window.ADMIN_API_URL,
+      window.SCRIPT_URL,
+      window.APPS_SCRIPT_URL,
+      window.API_URL,
+      window.BACKEND_URL
+    ];
+    for (let i = 0; i < candidates.length; i++) {
+      if (typeof candidates[i] === 'string' && candidates[i].indexOf('script.google.com/macros/s/') >= 0) {
+        return candidates[i].trim();
+      }
+    }
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const v = localStorage.getItem(localStorage.key(i)) || '';
+        if (v.indexOf('https://script.google.com/macros/s/') === 0) {
+          return v.trim();
+        }
+      }
+    } catch (e) {}
+
+    try {
+      const scripts = document.querySelectorAll('script');
+      for (let i = 0; i < scripts.length; i++) {
+        const txt = scripts[i].textContent || '';
+        const m = txt.match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/);
+        if (m && m[0]) return m[0];
+      }
+    } catch (e) {}
+
+    return '';
+  }
+
+  function getLocalDeviceSession() {
+    const info = { deviceId: '', code: '', phone: '' };
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        const v = (localStorage.getItem(k) || '').trim();
+        if (!v) continue;
+
+        if (!info.deviceId && /device|dev_?id|fingerprint|fp/i.test(k) && v.length >= 4 && v.length <= 120) {
+          info.deviceId = v;
+        }
+        if (!info.code && /code|activation|pass/i.test(k) && !/admin/i.test(k) && v.length >= 3 && v.length <= 64) {
+          info.code = v;
+        }
+        if (!info.phone && /phone|mobile|whatsapp|wa/i.test(k) && v.length >= 6 && v.length <= 32) {
+          info.phone = v;
+        }
+
+        if (v.charAt(0) === '{' && v.charAt(v.length - 1) === '}') {
+          try {
+            const obj = JSON.parse(v);
+            if (obj && typeof obj === 'object') {
+              if (!info.deviceId && obj.deviceId) info.deviceId = String(obj.deviceId);
+              if (!info.code && obj.code) info.code = String(obj.code);
+              if (!info.phone && obj.phone) info.phone = String(obj.phone);
+            }
+          } catch (e2) {}
+        }
+      }
+    } catch (e) {}
+    return info;
+  }
+
   /**
    * مسح جلسة الدخول فقط مع الحفاظ الكامل على المشاريع المحفوظة والألوان
    * وعند "تسجيل الخروج" في الوضع المجاني يتم تجديد بصمة الجهاز لمنع التصادم مع الصف القديم المطرود
@@ -25,11 +350,9 @@
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i) || '';
-        // نحافظ دائماً على المشاريع المحفوظة، الألوان، والثيم
         if (/project|saved|calc|work|theme|color|dark|brand/i.test(k)) {
           continue;
         }
-        // عند الحظر نحافظ على بصمة الجهاز؛ وعند تسجيل الخروج المجاني نجددها ليتمكن من الدخول مجدداً
         if (/device|dev_?id|fingerprint|fp/i.test(k)) {
           if (resetDeviceForRelogin) {
             keysToRemove.push(k);
@@ -102,7 +425,6 @@
       return true;
     }
 
-    // لا نعرض شاشة "تسجيل الخروج" إذا كان المستخدم أصلاً خارج التطبيق وعلى شاشة الدخول
     if (!isUserLoggedIn()) {
       return false;
     }
@@ -137,7 +459,6 @@
 
     const isBan = (type === 'BAN');
     const session = getLocalDeviceSession();
-    // تجديد بصمة الجهاز فقط عند تسجيل الخروج المجاني (وليس عند الحظر أو عند استخدام كود تفعيل)
     const shouldResetDevice = !isBan && !session.code;
     clearLoginSessionOnly(shouldResetDevice);
 
@@ -278,7 +599,6 @@
       if (session.code) params.push('code=' + encodeURIComponent(session.code));
       if (session.phone) params.push('phone=' + encodeURIComponent(session.phone));
 
-      // 1) فحص GET (لجلب الإعلانات + حالة الجلسة إن كانت مدعومة بـ doGet)
       const sep = url.indexOf('?') >= 0 ? '&' : '?';
       const res = await fetch(url + sep + params.join('&'), { cache: 'no-store' });
       let handledDecision = false;
@@ -302,7 +622,6 @@
         }
       }
 
-      // 2) فحص POST احتياطي لـ check_session (في حال كان Code.gs يفحص الحظر/الطرد عبر doPost فقط)
       if (!handledDecision && session.deviceId && isUserLoggedIn()) {
         const postRes = await fetch(url, {
           method: 'POST',
@@ -324,9 +643,7 @@
           }
         }
       }
-    } catch (err) {
-      // تجاهل أخطاء الشبكة المؤقتة بهدوء
-    }
+    } catch (err) {}
   }
 
   function startLiveServerSync() {
