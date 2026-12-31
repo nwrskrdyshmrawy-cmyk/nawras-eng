@@ -285,6 +285,7 @@
   const ANNOUNCE_DISMISSED_KEY = 'nk_dismissed_live_announce';
   let currentAnnouncementText = '';
   let cachedScriptUrl = '';
+  let cachedInitialQuery = '';
   let isSessionBlocked = false;
 
   function findAppsScriptUrl() {
@@ -295,9 +296,12 @@
       if (window.performance && typeof window.performance.getEntriesByType === 'function') {
         const entries = window.performance.getEntriesByType('resource') || [];
         for (let i = 0; i < entries.length; i++) {
-          const match = String(entries[i].name || '').match(regex);
+          const fullUrl = String(entries[i].name || '');
+          const match = fullUrl.match(regex);
           if (match) {
             cachedScriptUrl = match[0];
+            const qIdx = fullUrl.indexOf('?');
+            if (qIdx >= 0) cachedInitialQuery = fullUrl.slice(qIdx + 1);
             return cachedScriptUrl;
           }
         }
@@ -320,32 +324,58 @@
   }
 
   /**
-   * قراءة بصمة الجهاز (deviceId) وكود التفعيل المخزّنين محلياً لفحص حالة الحظر والطرد
+   * قراءة بصمة الجهاز (deviceId) والكود ورقم الهاتف من كل المصادر المحتملة
    */
   function getLocalDeviceSession() {
     let deviceId = '';
     let code = '';
+    let phone = '';
+
+    // 1) محاولة الالتقاط من استعلام الاتصال الأولي لـ index.html
+    try {
+      if (cachedInitialQuery) {
+        const sp = new URLSearchParams(cachedInitialQuery);
+        deviceId = (sp.get('deviceId') || sp.get('device_id') || sp.get('devId') || '').trim();
+        code = (sp.get('code') || '').trim();
+        phone = (sp.get('phone') || '').trim();
+      }
+    } catch (e) {}
+
+    // 2) البحث الشامل في localStorage (سلاسل نصية أو كائنات JSON)
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i) || '';
         const v = localStorage.getItem(k) || '';
         if (!v) continue;
 
-        if (/device_?id/i.test(k) && v.length >= 6 && v.length <= 120) {
+        if (!deviceId && /(device|dev_?id|fingerprint|fp)/i.test(k) && v.charAt(0) !== '{' && v.length >= 5 && v.length <= 140) {
           deviceId = v.trim();
         }
+        if (!code && /(^|_)code$/i.test(k) && v.charAt(0) !== '{' && v.length >= 3 && v.length <= 60) {
+          code = v.trim();
+        }
+
         if (v.charAt(0) === '{') {
           try {
             const obj = JSON.parse(v);
             if (obj && typeof obj === 'object') {
-              if (!deviceId && obj.deviceId) deviceId = String(obj.deviceId).trim();
-              if (!code && obj.code) code = String(obj.code).trim();
+              if (!deviceId) {
+                const cand = obj.deviceId || obj.device_id || obj.devId || obj.device;
+                if (typeof cand === 'string' && cand.trim().length >= 5) deviceId = cand.trim();
+              }
+              if (!code && typeof obj.code === 'string' && obj.code.trim()) {
+                code = obj.code.trim();
+              }
+              if (!phone && typeof obj.phone === 'string' && obj.phone.trim()) {
+                phone = obj.phone.trim();
+              }
             }
           } catch (e) {}
         }
       }
     } catch (e) {}
-    return { deviceId: deviceId, code: code };
+
+    return { deviceId: deviceId, code: code, phone: phone };
   }
 
   /**
@@ -357,10 +387,10 @@
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i) || '';
         // نحافظ على المشاريع المحفوظة، الألوان، الثيم، وبصمة الجهاز
-        if (/project|saved|calc|work|theme|color|dark|brand|device/i.test(k)) {
+        if (/project|saved|calc|work|theme|color|dark|brand|device|dev_?id/i.test(k)) {
           continue;
         }
-        if (/auth|login|session|user|access|logged|member|student|code/i.test(k)) {
+        if (/auth|login|session|user|access|logged|member|student|code|reg|profile|phone/i.test(k)) {
           keysToRemove.push(k);
         }
       }
@@ -368,6 +398,47 @@
         localStorage.removeItem(k);
       });
     } catch (e) {}
+  }
+
+  /**
+   * تقييم استجابة السيرفر وتطبيق الحظر أو الطرد فوراً عند الحاجة
+   */
+  function evaluateServerDecision(data, hasDevice) {
+    if (!data || typeof data !== 'object') return false;
+
+    const st = String(data.status || data.userStatus || '').trim();
+    const reason = String(data.reason || '').toUpperCase();
+
+    if (
+      data.banned === true ||
+      st === 'محظور' ||
+      reason === 'BANNED' ||
+      reason === 'BLOCKED' ||
+      reason === 'DEVICE_BANNED'
+    ) {
+      enforceInstantKickOrBan('BAN', data.message);
+      return true;
+    }
+
+    if (
+      data.kicked === true ||
+      data.forceLogout === true ||
+      data.force_logout === true ||
+      data.logout === true ||
+      st === 'مطرود' ||
+      reason === 'KICKED' ||
+      reason === 'FORCE_LOGOUT' ||
+      reason === 'LOGOUT' ||
+      reason === 'CODE_DISABLED' ||
+      reason === 'LOCKED_MODE' ||
+      (hasDevice && data.allowed === false) ||
+      (hasDevice && data.ok === false && /KICK|BAN|LOGOUT|LOCK|DISABLE|INVALID/i.test(reason))
+    ) {
+      enforceInstantKickOrBan('KICK', data.message);
+      return true;
+    }
+
+    return false;
   }
 
   /**
@@ -515,37 +586,53 @@
       const params = ['nk_live=' + Date.now()];
       if (session.deviceId) params.push('deviceId=' + encodeURIComponent(session.deviceId));
       if (session.code) params.push('code=' + encodeURIComponent(session.code));
+      if (session.phone) params.push('phone=' + encodeURIComponent(session.phone));
 
+      // 1) فحص GET (لجلب الإعلانات + حالة الجلسة إن كانت مدعومة بـ doGet)
       const sep = url.indexOf('?') >= 0 ? '&' : '?';
       const res = await fetch(url + sep + params.join('&'), { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (!data || typeof data !== 'object') return;
+      let handledDecision = false;
 
-      // 1) تحديث الإعلان الفوري
-      if (typeof data.announcement !== 'undefined') {
-        renderLiveAnnouncement(data.announcement);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          if (typeof data.announcement !== 'undefined') {
+            renderLiveAnnouncement(data.announcement);
+          }
+          if (evaluateServerDecision(data, !!session.deviceId)) return;
+          if (
+            typeof data.allowed !== 'undefined' ||
+            typeof data.banned !== 'undefined' ||
+            typeof data.kicked !== 'undefined' ||
+            typeof data.forceLogout !== 'undefined' ||
+            typeof data.userStatus !== 'undefined'
+          ) {
+            handledDecision = true;
+          }
+        }
       }
 
-      // 2) التحقق الفوري من الحظر أو الطرد
-      const st = String(data.status || data.userStatus || '').trim();
-      const reason = String(data.reason || '').toUpperCase();
-
-      if (data.banned === true || st === 'محظور' || reason === 'BANNED' || reason === 'BLOCKED') {
-        enforceInstantKickOrBan('BAN', data.message);
-        return;
-      }
-
-      if (
-        data.kicked === true ||
-        data.forceLogout === true ||
-        st === 'مطرود' ||
-        reason === 'KICKED' ||
-        reason === 'FORCE_LOGOUT' ||
-        (session.deviceId && data.allowed === false)
-      ) {
-        enforceInstantKickOrBan('KICK', data.message);
-        return;
+      // 2) فحص POST احتياطي لـ check_session (في حال كان Code.gs يفحص الحظر/الطرد عبر doPost فقط)
+      if (!handledDecision && session.deviceId) {
+        const postRes = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'check_session',
+            deviceId: session.deviceId,
+            code: session.code,
+            phone: session.phone
+          })
+        });
+        if (postRes.ok) {
+          const postData = await postRes.json();
+          if (postData && typeof postData === 'object') {
+            if (typeof postData.announcement !== 'undefined') {
+              renderLiveAnnouncement(postData.announcement);
+            }
+            evaluateServerDecision(postData, true);
+          }
+        }
       }
     } catch (err) {
       // تجاهل أخطاء الشبكة المؤقتة بهدوء
@@ -556,8 +643,8 @@
     if (window._nkAnnouncePolling) return;
     window._nkAnnouncePolling = true;
 
-    setTimeout(checkLiveServerState, 2500);
-    setInterval(checkLiveServerState, 30000);
+    setTimeout(checkLiveServerState, 2000);
+    setInterval(checkLiveServerState, 15000);
 
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') {
