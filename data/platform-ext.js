@@ -157,19 +157,57 @@
             card = template.cloneNode(true);
             card.setAttribute('data-nk-yt-url', item.url);
 
-            const linkEl = card.tagName === 'A' ? card : card.querySelector('a');
-            if (linkEl) linkEl.href = item.url;
+            const isLinkCard = card.tagName === 'A';
+            const linkEl = isLinkCard ? card : card.querySelector('a');
+            if (linkEl) {
+              linkEl.href = item.url;
+            } else {
+              const btnEl = card.querySelector('button');
+              if (btnEl) {
+                btnEl.removeAttribute('onclick');
+                btnEl.onclick = function (e) {
+                  e.preventDefault();
+                  window.open(item.url, '_blank', 'noopener');
+                };
+              }
+            }
 
-            const titleEl = card.querySelector('h3, h4, .title, .card-title, strong');
-            if (titleEl) titleEl.textContent = title;
+            // استخراج العناصر النصية النهائية داخل البطاقة (باستثناء زر المشاهدة)
+            const leaves = Array.from(card.querySelectorAll('*')).filter(function (el) {
+              if (el.children.length > 0) return false;
+              if (!isLinkCard && linkEl && (el === linkEl || linkEl.contains(el))) return false;
+              if (el.tagName === 'BUTTON' || el.closest('button')) return false;
+              const t = (el.textContent || '').trim();
+              if (!t || /مشاهدة قائمة التشغيل|يوتيوب\s*↗/i.test(t)) return false;
+              return true;
+            });
 
-            const descEl = card.querySelector('p, .desc, .subtitle');
-            if (descEl) descEl.textContent = desc;
-
-            const badgeEl = Array.from(card.querySelectorAll('span, div')).find(function (el) {
-              return el.children.length === 0 && /فيديو|فيديوهات|قائمة/i.test(el.textContent || '');
+            // 1) تحديث وسم عدد الفيديوهات / قائمة التشغيل
+            const badgeEl = leaves.find(function (el) {
+              return /فيديو|فيديوهات|قائمة/i.test(el.textContent || '');
             });
             if (badgeEl) badgeEl.textContent = badge;
+
+            // العناصر النصية المتبقية (العنوان + الوصف)
+            const textNodes = leaves.filter(function (el) { return el !== badgeEl; });
+
+            // 2) تحديث العنوان مهما كان نوع الوسم (h3/h4 أو div مخصص)
+            const titleEl = textNodes.find(function (el) {
+              return /^(H[1-6]|STRONG|B)$/.test(el.tagName) || /title|name|head/i.test(el.className || '');
+            }) || textNodes[0];
+            if (titleEl) {
+              titleEl.textContent = title;
+            }
+
+            // 3) تحديث الوصف مهما كان نوع الوسم (p أو div مخصص)
+            const descEl = textNodes.find(function (el) {
+              return el !== titleEl && (el.tagName === 'P' || /desc|sub|text|body/i.test(el.className || ''));
+            }) || textNodes.find(function (el) {
+              return el !== titleEl;
+            });
+            if (descEl) {
+              descEl.textContent = desc;
+            }
           } else {
             // تصميم احتياطي مطابق في حال لم تتوفر بطاقة للاستنساخ
             card = document.createElement('div');
