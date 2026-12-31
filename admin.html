@@ -583,6 +583,46 @@
 
       <!-- ==================== TAB 4: LECTURES & PDF UPLOAD ==================== -->
       <section id="pane-lectures" class="pane">
+        <!-- إضافة قائمة تشغيل يوتيوب تلقائياً للقسم 1 -->
+        <div class="card" style="border-top: 3.5px solid #dc2626;">
+          <div class="card-head">
+            <h3>▶️ إضافة قائمة تشغيل يوتيوب (تظهر تلقائياً كبطاقة في القسم 1)</h3>
+            <span class="badge b-bad">ربط مباشر مع منصة اليوتيوب</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>رابط قائمة التشغيل من يوتيوب (الصقه هنا ليتم جلب الاسم تلقائياً)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="url" id="yt-url" dir="ltr" placeholder="https://youtube.com/playlist?list=..." oninput="onYtUrlInput()" />
+                <button type="button" class="btn btn-sm" id="btn-yt-fetch" onclick="fetchYoutubeMeta()">✨ جلب</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>القسم الفرعي في منصة اليوتيوب</label>
+              <select id="yt-group" onchange="onYtGroupChange()">
+                <option value="يوتيوب — برامج وتصميم">1) كورسات البرامج الهندسية والتصميم الإنشائي</option>
+                <option value="يوتيوب — مواد الكلية">2) مواد كلية الهندسة المدنية</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>اسم قائمة التشغيل (يُجلب تلقائياً ويمكنك تعديله)</label>
+              <input type="text" id="yt-title" placeholder="سيُعبّأ تلقائياً عند لصق الرابط..." />
+            </div>
+            <div class="field">
+              <label>لمحة مختصرة للبطاقة (تُكتب تلقائياً ويمكنك تعديلها)</label>
+              <input type="text" id="yt-desc" placeholder="شروحات وتطبيقات عملية متكاملة..." />
+            </div>
+            <div class="field">
+              <label>وسم البطاقة (اختياري — مثلاً: 12 فيديو)</label>
+              <input type="text" id="yt-badge" placeholder="قائمة تشغيل" value="قائمة تشغيل" />
+            </div>
+          </div>
+          <div id="yt-fetch-status" style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:10px;display:none;"></div>
+          <button type="button" class="btn btn-brand btn-full" id="btn-add-yt" onclick="addYoutubePlaylist()">▶️ نشر قائمة التشغيل كبطاقة في القسم 1</button>
+        </div>
+
         <div class="grid-2">
           <!-- Upload PDF directly to Google Drive -->
           <div class="card">
@@ -900,15 +940,21 @@
     }
 
     function renderLectures() {
-      document.getElementById('lecs-tbody').innerHTML = DB.lectures.length ? DB.lectures.map(l => `
+      document.getElementById('lecs-tbody').innerHTML = DB.lectures.length ? DB.lectures.map(l => {
+        const isYt = (l.type === 'كورس يوتيوب');
+        const parts = isYt ? String(l.title || '').split(' | ') : [l.title];
+        const displayTitle = parts[0] || l.title;
+        const displayDesc = (isYt && parts[1]) ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(parts[1])}</div>` : '';
+        return `
         <tr>
           <td style="font-weight:800;">${esc(l.subject)}</td>
-          <td>${esc(l.title)}</td>
-          <td><span class="badge b-ok">${esc(l.type)}</span></td>
-          <td><a class="btn btn-sm" href="${esc(l.url)}" target="_blank" rel="noopener">🔗 فتح الملف</a></td>
-          <td><button type="button" class="btn btn-sm btn-bad" onclick="deleteLecture(${l.row},'${esc(l.title)}')">🗑️ حذف</button></td>
+          <td>${esc(displayTitle)}${displayDesc}</td>
+          <td><span class="badge ${isYt ? 'b-bad' : 'b-ok'}">${esc(l.type)}</span></td>
+          <td><a class="btn btn-sm" href="${esc(l.url)}" target="_blank" rel="noopener">🔗 فتح</a></td>
+          <td><button type="button" class="btn btn-sm btn-bad" onclick="deleteLecture(${l.row},'${esc(displayTitle)}')">🗑️ حذف</button></td>
         </tr>
-      `).join('') : '<tr><td colspan="5" style="color:var(--muted);padding:18px;">لا توجد محاضرات منشورة بعد</td></tr>';
+      `;
+      }).join('') : '<tr><td colspan="5" style="color:var(--muted);padding:18px;">لا توجد محاضرات منشورة بعد</td></tr>';
     }
 
     /* =========================================================================
@@ -1074,6 +1120,117 @@
         await loadDashboard(false);
       } else {
         showToast('❌ ' + res.message);
+      }
+    }
+
+    /* =========================================================================
+       AUTO-FETCH YOUTUBE PLAYLIST METADATA & PUBLISH TO SECTION 1
+       ========================================================================= */
+    let ytFetchTimer = null;
+
+    function onYtUrlInput() {
+      clearTimeout(ytFetchTimer);
+      const url = (document.getElementById('yt-url').value || '').trim();
+      if (url.includes('youtube.com') || url.includes('youtu.be')) {
+        ytFetchTimer = setTimeout(() => fetchYoutubeMeta(), 450);
+      }
+    }
+
+    function autoGenerateYtDesc(title, group) {
+      const cleanTitle = (title || '').trim();
+      if (!cleanTitle) return '';
+      if (group === 'يوتيوب — برامج وتصميم') {
+        return 'سلسلة شروحات عملية وتطبيقات هندسية متكاملة في ' + cleanTitle + '.';
+      }
+      return 'شروحات وتمارين وملاحظات هامة لمادة ' + cleanTitle + ' لطلاب الهندسة المدنية.';
+    }
+
+    function onYtGroupChange() {
+      const title = (document.getElementById('yt-title').value || '').trim();
+      const descEl = document.getElementById('yt-desc');
+      if (title && (!descEl.value.trim() || descEl.dataset.auto === '1')) {
+        descEl.value = autoGenerateYtDesc(title, document.getElementById('yt-group').value);
+        descEl.dataset.auto = '1';
+      }
+    }
+
+    async function fetchYoutubeMeta() {
+      const url = (document.getElementById('yt-url').value || '').trim();
+      const statusEl = document.getElementById('yt-fetch-status');
+      const btn = document.getElementById('btn-yt-fetch');
+      if (!url || (!url.includes('youtube.com') && !url.includes('youtu.be'))) {
+        showToast('⚠️ يرجى لصق رابط يوتيوب صحيح أولاً');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳...';
+      statusEl.style.display = 'block';
+      statusEl.textContent = '⏳ جاري جلب اسم قائمة التشغيل وتوليد اللمحة المختصرة...';
+
+      try {
+        const res = await fetch('https://noembed.com/embed?url=' + encodeURIComponent(url));
+        const data = await res.json();
+        if (data && data.title) {
+          const cleanTitle = String(data.title).replace(/\s*-\s*YouTube$/i, '').trim();
+          document.getElementById('yt-title').value = cleanTitle;
+          const descEl = document.getElementById('yt-desc');
+          descEl.value = autoGenerateYtDesc(cleanTitle, document.getElementById('yt-group').value);
+          descEl.dataset.auto = '1';
+          statusEl.textContent = '✅ تم جلب اسم القائمة وتوليد اللمحة تلقائياً — يمكنك تعديلها أو النشر مباشرة.';
+        } else {
+          statusEl.textContent = '⚠️ لم يرجع يوتيوب اسماً تلقائياً لهذا الرابط (تأكد أن القائمة عامة Public)، يمكنك كتابة الاسم يدوياً.';
+        }
+      } catch (e) {
+        statusEl.textContent = '⚠️ تعذّر الجلب التلقائي حالياً — اكتب اسم القائمة واضغط نشر.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ جلب';
+      }
+    }
+
+    async function addYoutubePlaylist() {
+      const url = (document.getElementById('yt-url').value || '').trim();
+      const subject = document.getElementById('yt-group').value;
+      const title = (document.getElementById('yt-title').value || '').trim();
+      const desc = (document.getElementById('yt-desc').value || '').trim() || autoGenerateYtDesc(title, subject);
+      const badge = (document.getElementById('yt-badge').value || '').trim() || 'قائمة تشغيل';
+
+      if (!url || !title) {
+        showToast('⚠️ يرجى لصق الرابط والتأكد من وجود اسم القائمة');
+        return;
+      }
+
+      const btn = document.getElementById('btn-add-yt');
+      btn.disabled = true;
+      btn.textContent = '⏳ جاري نشر البطاقة...';
+
+      try {
+        // نحفظ العنوان واللمحة والوسم بفاصل نظيف داخل نفس ورقة المحاضرات بدون تعديل Code.gs
+        const packedTitle = [title, desc, badge].map(s => s.replace(/\|/g, '-')).join(' | ');
+        const res = await apiCall({
+          action: 'admin_add_lecture',
+          subject,
+          title: packedTitle,
+          type: 'كورس يوتيوب',
+          url
+        });
+        if (res.ok) {
+          document.getElementById('yt-url').value = '';
+          document.getElementById('yt-title').value = '';
+          document.getElementById('yt-desc').value = '';
+          document.getElementById('yt-badge').value = 'قائمة تشغيل';
+          document.getElementById('yt-fetch-status').style.display = 'none';
+          showToast('✅ تم نشر قائمة التشغيل وستظهر فوراً في القسم 1');
+          await loadDashboard(false);
+        } else {
+          showToast('❌ ' + res.message);
+        }
+      } catch (e) {
+        showToast('❌ خطأ أثناء النشر: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '▶️ نشر قائمة التشغيل كبطاقة في القسم 1';
       }
     }
 
