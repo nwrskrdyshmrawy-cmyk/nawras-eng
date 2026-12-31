@@ -302,11 +302,188 @@
     window._nkYtObserver.observe(document.body, { childList: true, subtree: true });
   }
 
+  /**
+   * -----------------------------------------------------------------------
+   * 6) نظام الإشعارات والإعلانات الفورية (تظهر بدون تحديث وبنفس لون التطبيق)
+   * -----------------------------------------------------------------------
+   */
+  const ANNOUNCE_DISMISSED_KEY = 'nk_dismissed_live_announce';
+  let currentAnnouncementText = '';
+  let cachedScriptUrl = '';
+
+  /**
+   * استخراج رابط سيرفر Google Apps Script تلقائياً من التطبيق بدون تعديل index.html
+   */
+  function findAppsScriptUrl() {
+    if (cachedScriptUrl) return cachedScriptUrl;
+    const regex = /https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/;
+
+    // 1) البحث في طلبات الشبكة المنفّذة مسبقاً
+    try {
+      if (window.performance && typeof window.performance.getEntriesByType === 'function') {
+        const entries = window.performance.getEntriesByType('resource') || [];
+        for (let i = 0; i < entries.length; i++) {
+          const match = String(entries[i].name || '').match(regex);
+          if (match) {
+            cachedScriptUrl = match[0];
+            return cachedScriptUrl;
+          }
+        }
+      }
+    } catch (e) {}
+
+    // 2) البحث في سكربتات الصفحة
+    try {
+      const scripts = document.scripts || [];
+      for (let i = 0; i < scripts.length; i++) {
+        const txt = scripts[i].textContent || '';
+        const match = txt.match(regex);
+        if (match) {
+          cachedScriptUrl = match[0];
+          return cachedScriptUrl;
+        }
+      }
+    } catch (e) {}
+
+    return '';
+  }
+
+  /**
+   * حقن تنسيقات بطاقة الإشعار المرتبطة مباشرة بمتغيرات لون التطبيق (--brand)
+   */
+  function injectAnnouncementStyles() {
+    if (document.getElementById('nk-live-announce-style')) return;
+    const style = document.createElement('style');
+    style.id = 'nk-live-announce-style';
+    style.textContent =
+      '@keyframes nkAnnounceIn {' +
+      '  from { opacity: 0; transform: translate(-50%, -22px) scale(0.96); }' +
+      '  to { opacity: 1; transform: translate(-50%, 0) scale(1); }' +
+      '}' +
+      '#nk-live-announce-box {' +
+      '  position: fixed; top: 14px; left: 50%; transform: translateX(-50%);' +
+      '  z-index: 99999; width: min(92vw, 540px); direction: rtl;' +
+      '  background: linear-gradient(135deg, var(--brand, #0f5c52) 0%, var(--brand-dark, var(--brand, #0a423b)) 100%);' +
+      '  color: #ffffff; border-radius: 16px; padding: 13px 16px;' +
+      '  border: 1px solid rgba(255, 255, 255, 0.24);' +
+      '  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34), 0 0 0 3px var(--brand-soft, rgba(15, 92, 82, 0.18));' +
+      '  display: flex; align-items: flex-start; gap: 12px;' +
+      '  font-family: inherit; animation: nkAnnounceIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);' +
+      '}' +
+      '#nk-live-announce-box .nk-ann-icon {' +
+      '  width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;' +
+      '  background: rgba(255, 255, 255, 0.18); display: flex;' +
+      '  align-items: center; justify-content: center; font-size: 18px;' +
+      '}' +
+      '#nk-live-announce-box .nk-ann-body { flex: 1; min-width: 0; }' +
+      '#nk-live-announce-box .nk-ann-title {' +
+      '  font-size: 12px; font-weight: 800; opacity: 0.9; margin-bottom: 2px;' +
+      '}' +
+      '#nk-live-announce-box .nk-ann-msg {' +
+      '  font-size: 13.5px; font-weight: 700; line-height: 1.5; word-break: break-word;' +
+      '}' +
+      '#nk-live-announce-box .nk-ann-close {' +
+      '  background: rgba(255, 255, 255, 0.18); border: none; color: #ffffff;' +
+      '  width: 28px; height: 28px; border-radius: 999px; cursor: pointer;' +
+      '  font-size: 14px; font-weight: 900; flex-shrink: 0;' +
+      '  display: flex; align-items: center; justify-content: center;' +
+      '  transition: background 0.15s ease;' +
+      '}' +
+      '#nk-live-announce-box .nk-ann-close:hover { background: rgba(255, 255, 255, 0.32); }';
+    document.head.appendChild(style);
+  }
+
+  /**
+   * إظهار أو تحديث أو إخفاء الإشعار الفوري في الواجهة
+   */
+  function renderLiveAnnouncement(text) {
+    const cleanText = String(text || '').trim();
+    const existing = document.getElementById('nk-live-announce-box');
+
+    // إذا قام الأدمن بمسح الإعلان، يُخفى فوراً
+    if (!cleanText) {
+      currentAnnouncementText = '';
+      if (existing) existing.remove();
+      return;
+    }
+
+    // لا يُعاد إظهاره إذا أغلقه المستخدم بنفس النص
+    try {
+      if (sessionStorage.getItem(ANNOUNCE_DISMISSED_KEY) === cleanText) return;
+    } catch (e) {}
+
+    if (cleanText === currentAnnouncementText && existing) return;
+    currentAnnouncementText = cleanText;
+
+    injectAnnouncementStyles();
+    if (existing) existing.remove();
+
+    const box = document.createElement('div');
+    box.id = 'nk-live-announce-box';
+    box.setAttribute('role', 'status');
+    box.innerHTML =
+      '<div class="nk-ann-icon">📢</div>' +
+      '<div class="nk-ann-body">' +
+      '  <div class="nk-ann-title">إشعار من المهندس نورس كرديش</div>' +
+      '  <div class="nk-ann-msg">' + escapeHtml(cleanText) + '</div>' +
+      '</div>' +
+      '<button type="button" class="nk-ann-close" aria-label="إغلاق">✕</button>';
+
+    box.querySelector('.nk-ann-close').addEventListener('click', function () {
+      try {
+        sessionStorage.setItem(ANNOUNCE_DISMISSED_KEY, cleanText);
+      } catch (e) {}
+      box.remove();
+    });
+
+    document.body.appendChild(box);
+  }
+
+  /**
+   * فحص دوري خفيف لجلب أي إعلان جديد من السيرفر فوراً بدون تحديث الصفحة
+   */
+  async function checkLiveAnnouncement() {
+    try {
+      if (document.visibilityState === 'hidden') return;
+      const url = findAppsScriptUrl();
+      if (!url) return;
+
+      const sep = url.indexOf('?') >= 0 ? '&' : '?';
+      const res = await fetch(url + sep + 'nk_live=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && typeof data.announcement !== 'undefined') {
+        renderLiveAnnouncement(data.announcement);
+      }
+    } catch (err) {
+      // تجاهل أخطاء الشبكة المؤقتة بهدوء
+    }
+  }
+
+  function startLiveAnnouncementSync() {
+    if (window._nkAnnouncePolling) return;
+    window._nkAnnouncePolling = true;
+
+    // فحص أولي بعد تحميل الصفحة بلحظات
+    setTimeout(checkLiveAnnouncement, 2500);
+
+    // فحص تلقائي كل 35 ثانية أثناء فتح التطبيق
+    setInterval(checkLiveAnnouncement, 35000);
+
+    // فحص فوري عند عودة المستخدم للتبويب
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        checkLiveAnnouncement();
+      }
+    });
+  }
+
   // تفعيل فوري عند تحميل الملف
   registerExtraTools();
   hookLecturesSync();
   sanitizeUserFacingTexts();
   startUiObserver();
+  startLiveAnnouncementSync();
 
   // ضمان إضافي عند اكتمال تحميل الصفحة
   if (document.readyState === 'loading') {
@@ -315,6 +492,7 @@
       hookLecturesSync();
       sanitizeUserFacingTexts();
       startUiObserver();
+      startLiveAnnouncementSync();
     });
   }
 })();
