@@ -85,7 +85,7 @@
   }
 
   /**
-   * تحديث نصوص البطاقة المستنسخة بذكاء بغض النظر عن نوع الوسوم (div / h3 / p / span)
+   * تحديث نصوص البطاقة المستنسخة بذكاء سواء كانت البطاقة <a> أو <div>
    */
   function applyCardContentSmart(card, title, desc, badge, url) {
     // 1) تحديث الرابط
@@ -102,20 +102,23 @@
       }
     }
 
-    // 2) جمع العناصر النصية الورقية داخل البطاقة (باستثناء أزرار/روابط المشاهدة والأيقونات)
+    // 2) جمع العناصر النصية الورقية داخل البطاقة (مع السماح بالعناصر داخل البطاقة حتى لو كانت <a>)
     const leafNodes = Array.from(card.querySelectorAll('h1, h2, h3, h4, h5, p, span, div, strong')).filter(function (el) {
       if (el.children.length > 0) return false;
-      if (el.closest('a, button') && el.tagName !== 'A') return false;
+      const actionParent = el.closest('a, button');
+      if (actionParent && actionParent !== card) return false;
       const t = (el.textContent || '').trim();
       if (!t || t.length < 2) return false;
-      if (/مشاهدة|قائمة التشغيل على يوتيوب|فتح|↗|▶/i.test(t)) return false;
+      // تجاهل الأيقونات والرموز التعبيرية فقط (يجب أن يحتوي على حرف عربي/إنكليزي أو رقم)
+      if (!/[A-Za-z\u0600-\u06FF0-9]/.test(t)) return false;
+      if (/مشاهدة|قائمة التشغيل على يوتيوب|فتح|شاهد الآن/i.test(t)) return false;
       return true;
     });
 
     // 3) البحث عن الوسم (Badge) مثل "12 فيديو" أو "قائمة تشغيل"
     let badgeEl = leafNodes.find(function (el) {
-      return /فيديو|فيديوهات|درس|دروس|قائمة|كورس|ساعة/i.test((el.textContent || '').trim()) &&
-        (el.textContent || '').trim().length <= 24;
+      const t = (el.textContent || '').trim();
+      return /فيديو|فيديوهات|درس|دروس|قائمة|كورس|ساعة|محاضرة/i.test(t) && t.length <= 24;
     });
     if (badgeEl) {
       badgeEl.textContent = badge;
@@ -173,9 +176,10 @@
 
         groupCourses.forEach(function (item) {
           if (!item || !item.url) return;
+          const cleanUrl = String(item.url).trim();
           const escapedUrl = (typeof CSS !== 'undefined' && CSS.escape)
-            ? CSS.escape(item.url)
-            : item.url.replace(/"/g, '\\"');
+            ? CSS.escape(cleanUrl)
+            : cleanUrl.replace(/"/g, '\\"');
           if (grid.querySelector('[data-nk-yt-url="' + escapedUrl + '"]')) return;
 
           const parts = String(item.title || '').split(' | ');
@@ -183,16 +187,24 @@
           const desc = (parts[1] || 'شروحات وتطبيقات عملية متكاملة.').trim();
           const badge = (parts[2] || 'قائمة تشغيل').trim();
 
+          // منع تكرار بطاقة بنفس العنوان في نفس القسم
+          const alreadyHasTitle = Array.from(grid.children).some(function (ch) {
+            return ch.getAttribute('data-nk-yt-title') === title;
+          });
+          if (alreadyHasTitle) return;
+
           const template = grid.firstElementChild;
           let card;
 
           if (template && !template.hasAttribute('data-nk-yt-url')) {
             card = template.cloneNode(true);
-            card.setAttribute('data-nk-yt-url', item.url);
-            applyCardContentSmart(card, title, desc, badge, item.url);
+            card.setAttribute('data-nk-yt-url', cleanUrl);
+            card.setAttribute('data-nk-yt-title', title);
+            applyCardContentSmart(card, title, desc, badge, cleanUrl);
           } else {
             card = document.createElement('div');
-            card.setAttribute('data-nk-yt-url', item.url);
+            card.setAttribute('data-nk-yt-url', cleanUrl);
+            card.setAttribute('data-nk-yt-title', title);
             card.style.cssText =
               'background:var(--surface,#111b2a);border:1px solid var(--border,rgba(148,163,184,0.2));' +
               'border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;';
@@ -202,7 +214,7 @@
               '<span style="background:#fee2e2;color:#dc2626;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;">' + escapeHtml(badge) + '</span>' +
               '</div>' +
               '<p style="margin:0;font-size:12.5px;opacity:0.8;">' + escapeHtml(desc) + '</p>' +
-              '<a href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener" style="display:block;text-align:center;padding:9px 14px;border-radius:999px;background:rgba(220,38,38,0.12);color:#ef4444;font-weight:800;font-size:12.5px;text-decoration:none;">مشاهدة قائمة التشغيل على يوتيوب ↗</a>';
+              '<a href="' + escapeHtml(cleanUrl) + '" target="_blank" rel="noopener" style="display:block;text-align:center;padding:9px 14px;border-radius:999px;background:rgba(220,38,38,0.12);color:#ef4444;font-weight:800;font-size:12.5px;text-decoration:none;">مشاهدة قائمة التشغيل على يوتيوب ↗</a>';
           }
 
           grid.appendChild(card);
@@ -343,7 +355,6 @@
 
   /**
    * مسح جلسة الدخول فقط مع الحفاظ الكامل على المشاريع المحفوظة والألوان
-   * وعند "تسجيل الخروج" في الوضع المجاني يتم تجديد بصمة الجهاز لمنع التصادم مع الصف القديم المطرود
    */
   function clearLoginSessionOnly(resetDeviceForRelogin) {
     try {
@@ -405,9 +416,6 @@
     }
   }
 
-  /**
-   * تقييم استجابة السيرفر وتطبيق الحظر أو الطرد فوراً عند الحاجة
-   */
   function evaluateServerDecision(data, hasDevice) {
     if (!data || typeof data !== 'object') return false;
 
@@ -450,9 +458,6 @@
     return false;
   }
 
-  /**
-   * عرض شاشة الطرد أو الحظر الفورية فور اكتشاف القرار من السيرفر
-   */
   function enforceInstantKickOrBan(type, customMsg) {
     if (isSessionBlocked) return;
     isSessionBlocked = true;
@@ -584,9 +589,6 @@
     document.body.appendChild(box);
   }
 
-  /**
-   * فحص دوري موحّد: يجلب الإعلان الفوري ويتحقق من حالة الحظر أو تسجيل الخروج الفوري
-   */
   async function checkLiveServerState() {
     try {
       if (isSessionBlocked || document.visibilityState === 'hidden') return;
